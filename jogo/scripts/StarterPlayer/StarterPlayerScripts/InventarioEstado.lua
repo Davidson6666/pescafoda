@@ -4,6 +4,7 @@ local E={Fish={},Fishdex={},Coins=0,Records={},Equipment={Rod="Rod_Bamboo",Rods=
 local ev=Instance.new("BindableEvent") E.Mudou=ev.Event -- (o que mudou, detalhe)
 local cap=Instance.new("BindableEvent") E.Pescou=cap.Event -- (peixe) chegou um peixe novo na bolsa
 local function tudo(t) if not t then return end table.clear(E.Fish) for _,x in t.Fish do E.Fish[x.UniqueId]=x end E.Fishdex=t.Fishdex E.Coins=t.Coins E.Records=t.Records E.Equipment=t.Equipment E.Collection=t.Collection E.pronto=t.pronto ev:Fire("tudo") end
+function E.Equipar(t) E.Equipment=t ev:Fire("equipamento") end
 function E.Quantos() local n=0 for _ in E.Fish do n+=1 end return n end
 R:WaitForChild("InventoryUpdated").OnClientEvent:Connect(function(d)
 	if d.tudo then tudo(d.tudo) return end

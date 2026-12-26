@@ -17,6 +17,6 @@ if Run:IsStudio() then
 		local d=DS.Perfil(pl) if not d then return end
 		if acao=="peixes" then local ids={} for id in FD.Especies do ids[#ids+1]=id end local mares={"MarDaVila","Transicao","RecifeSolar"}
 			for i=1,math.clamp(tonumber(n) or 12,1,300) do if IV.Cheia(pl) then break end local e=FD.Especies[ids[math.random(#ids)]] if i%3~=0 then e=FD.Especies[({"Sardinha","Palhaco","Borboleta","Papagaio","Caranguejo"})[math.random(5)]] end local f=Roll.Sortear({},e.Id) Rew.Conceder(pl,f,e.Mares[math.random(#e.Mares)]) end
-		elseif acao=="zerar" then local z=DS.Novo() for k in d do d[k]=nil end for k,v in z do d[k]=v end DS.Mudou(pl,true) R.InventoryUpdated:FireClient(pl,{tudo=retrato(pl)}) R.CoinsUpdated:FireClient(pl,d.Coins,0,"teste") end
+		elseif acao=="zerar" then for _,w in {pl.Character,pl.Backpack} do for _,t in w:GetChildren() do if t:IsA("Tool") then t:Destroy() end end end local z=DS.Novo() for k in d do d[k]=nil end for k,v in z do d[k]=v end DS.Mudou(pl,true) R.InventoryUpdated:FireClient(pl,{tudo=retrato(pl)}) R.CoinsUpdated:FireClient(pl,d.Coins,0,"teste") end
 	end)
 end

@@ -11,6 +11,8 @@ local AC={["ã"]="Ã",["á"]="Á",["à"]="À",["â"]="Â",["é"]="É",["ê"]="Ê
 function K.mai(s) s=s:upper() for a,b in AC do s=s:gsub(a,b) end return s end
 K.Vara={Rod_Bamboo=0,Rod_Fiberglass=1,Rod_Misty=2,Rod_Glacial=3,Rod_Volcanic=4,Rod_Abyssal=5} K.Isca={Bait_Worm=9,Bait_Shrimp=10,Bait_TropicalFruit=11,Bait_GlowLarva=12,Bait_Frozen=13,Bait_Ember=14,Bait_Abyssal=15}
 function K.Icone(im,i) im.ImageRectOffset=Vector2.new(i%4*256,i//4*256) end
+-- ícone de qualquer folha: 1 = varas, bolsa, moeda e iscas; 2 = missões, mapa, engrenagem e barcos
+K.Folhas=require(RS.Shared:WaitForChild("NPCConfig")).Folha function K.Ic(im,folha,i) im.Image=K.Folhas[folha] if folha==3 then im.ImageRectSize=Vector2.new(128,128) im.ImageRectOffset=Vector2.new(i%4*128,i//4*128) return end im.ImageRectSize=Vector2.new(256,256) K.Icone(im,i) end
 function K.Simbolo(im,i) im.ImageRectOffset=Vector2.new(i%4*128,i//4*128) end
 function K.FotoPeixe(im,id,cat) local a,b,c=FD.Icone(FD.Especies[id].Modelo,cat) im.Image=a im.ImageRectOffset=b im.ImageRectSize=c end
 function K.Cor(r) return PC.Cores[r] or K.SUAVE end

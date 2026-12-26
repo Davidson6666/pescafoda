@@ -1,7 +1,7 @@
 -- FishMarketService: a venda. O cliente só diz QUAIS peixes; existência, dono, preço e proteção são conferidos aqui.
 local RS=game:GetService("ReplicatedStorage") local CS=game:GetService("CollectionService")
 local IC=require(RS.Shared.InventoryConfig) local DS=require(script.Parent.DataService) local IV=require(script.Parent.FishInventoryService) local EC=require(script.Parent.EconomyService) local AE=require(script.Parent.AntiExploitFishingService)
-local M={} local ocupado={}
+local EV=require(script.Parent.Eventos) local M={} local ocupado={}
 function M.Perto(pl) local r=pl.Character and pl.Character:FindFirstChild("HumanoidRootPart") if not r then return false end for _,v in CS:GetTagged("VendedorDePeixes") do if (v:GetPivot().Position-r.Position).Magnitude<=IC.DistanciaVenda then return true end end return false end
 -- modo "lista": vende os uids pedidos. modo "comuns": o servidor monta a lista. forte: o jogador confirmou o aviso de peixe especial
 function M.Vender(pl,modo,uids,forte)
@@ -18,7 +18,7 @@ function M.Vender(pl,modo,uids,forte)
 		else return {ok=false,motivo="invalido"} end
 		if #lista==0 then return {ok=false,motivo="vazio"} end
 		local fora=IV.Remover(pl,lista) local tot=0 for _,x in fora do tot+=x.SellValue end -- sai da bolsa primeiro, paga depois, sem pausa no meio
-		EC.Creditar(pl,tot,"venda") return {ok=true,n=#fora,total=tot,saldo=d.Coins}
+		EC.Creditar(pl,tot,"venda") local r={ok=true,n=#fora,total=tot,saldo=d.Coins} EV.Disparar(pl,"vendeu",{n=#fora,total=tot}) return r
 	end)
 	ocupado[pl]=nil if not ok then warn("[Mercado]",r) return {ok=false,motivo="erro"} end return r
 end

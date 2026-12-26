@@ -29,12 +29,7 @@ L=K.Lista(f.Lista,g.Modelos.Cartao,function(c,x) K.Cartao(c,x) local on=marcado(
 K.Toque(f.Filtros.Todos,function() for _,x in K.Filtra(E.Fish,F) do if not IC.Especial(x) then sel[x.UniqueId]=true end end L.Pinta() total() end)
 K.Toque(ba.Botoes.Vender,function() vender("lista") end) K.Toque(ba.Botoes.Comuns,function() vender("comuns") end) K.Toque(ba.Botoes.Limpar,function() table.clear(sel) L.Pinta() total() end)
 E.Mudou:Connect(function() if g.Enabled then lista() end end)
--- NPC: a conversa abre a banca; se o jogador se afasta, ela fecha
-local function liga(v) local h=v:WaitForChild("HumanoidRootPart",20) local p=h and h:WaitForChild("FishSellPrompt",20) if not p then return end local bt=K.PG:WaitForChild("HUD"):WaitForChild("Conversa") K.Escala(bt.Escala) local perto=false local UIS=game:GetService("UserInputService")
-	-- botão grande próprio: aparece perto do Nilo, bom de tocar no celular
-	Run.Heartbeat:Connect(function() bt.Visible=perto and not pl:GetAttribute("JanelaAberta") and not pl:GetAttribute("CenaAtiva") local kb=UIS.PreferredInput bt.Tecla.Visible=kb~=Enum.PreferredInput.Touch local tx=bt.Tecla:IsA("TextLabel") and bt.Tecla or bt.Tecla:FindFirstChildWhichIsA("TextLabel",true) tx.Text=kb==Enum.PreferredInput.Gamepad and "X" or "E" end)
-	p.PromptShown:Connect(function() perto=true bt.Escala.Scale=K.S*0.7 K.tw(bt.Escala,0.25,{Scale=K.S},Enum.EasingStyle.Back) end) p.PromptHidden:Connect(function() perto=false end) bt.Activated:Connect(function() if not pl:GetAttribute("CenaAtiva") then j.Abrir() end end)
-	p.Triggered:Connect(function() if not pl:GetAttribute("CenaAtiva") then j.Abrir() end end) end
-for _,v in CS:GetTagged("VendedorDePeixes") do task.spawn(liga,v) end CS:GetInstanceAddedSignal("VendedorDePeixes"):Connect(liga)
+function M.Abrir(quem) ba.Quem.Text=K.mai(quem or "Nilo") j.Abrir() end
+-- se o jogador se afasta, a banca fecha
 task.spawn(function() while true do task.wait(0.5) if g.Enabled and K.Aberta()==j then local h=pl.Character and pl.Character:FindFirstChild("HumanoidRootPart") local ok=false for _,v in CS:GetTagged("VendedorDePeixes") do if h and (v:GetPivot().Position-h.Position).Magnitude<=IC.DistanciaVenda then ok=true end end if not ok then fecha(false) rs.Visible=false j.Fechar() end end end end)
 return M

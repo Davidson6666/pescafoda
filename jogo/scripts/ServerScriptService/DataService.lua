@@ -9,10 +9,13 @@ local AUTOSAVE,MINIMO,SESSAO=90,8,200
 local store,antigo pcall(function() store=DSS:GetDataStore(NOME) if not STUDIO then antigo=DSS:GetDataStore("Pesca_v1") end end)
 local eu=(game.JobId~="" and game.JobId) or "studio"
 
-local function novo() return {Versao=1,Coins=EC.MoedasIniciais,FishingXP=0,Captures=0,SemMitico=0,InventoryFish={},Fishdex={},Records={},Collection={},Equipment={Rod="Rod_Bamboo",Rods={Rod_Bamboo=true},Bait="Bait_Worm",Baits={Bait_Worm=-1},Items={}},Settings={}} end
+local function novo() return {Versao=2,Tutorial={Estado="NotStarted"},Quests={P={},Feitas={},Pecas={}},Daily={Dia=0,P={},Feitas={}},Ilhas={Atual="PortoMareBaixa",Descobertas={PortoMareBaixa=true},Rotas={}},Boats={Meus={Boat_01_WoodenSkiff=true},Atual="Boat_01_WoodenSkiff"},Coins=EC.MoedasIniciais,FishingXP=0,Captures=0,SemMitico=0,InventoryFish={},Fishdex={},Records={},Collection={},Equipment={Rod="",Rods={},Bait="Bait_Worm",Baits={Bait_Worm=-1},Items={}},Settings={}} end
 D.Novo=novo
-local function completa(d) for k,v in novo() do if d[k]==nil then d[k]=v end end return d end -- campos criados em versões novas
-local function deAntigo(a) local d=novo() d.Coins=a.Moedas or 0 d.FishingXP=a.XP or 0 d.Captures=a.Capturas or 0 d.SemMitico=a.SemMitico or 0 for id,x in a.Dex or {} do d.Fishdex[id]={Captures=x.n or 1,MaxWeight=x.kg or 0,MaxSize=x.m or 0,BestCategory="Normal",Categories={Normal=true},Regions={}} end return d end
+local function completa(d)
+	-- perfis de antes do tutorial: quem já pescou fica com a vara e pula as etapas
+	if (d.Versao or 1)<2 then d.Versao=2 if (d.Captures or 0)>0 then d.Tutorial={Estado="Completed"} else d.Equipment=nil end end
+	for k,v in novo() do if d[k]==nil then d[k]=v end end return d end -- campos criados em versões novas
+local function deAntigo(a) local d=novo() d.Coins=a.Moedas or 0 d.FishingXP=a.XP or 0 d.Captures=a.Capturas or 0 d.SemMitico=a.SemMitico or 0 if d.Captures>0 then d.Tutorial.Estado="Completed" d.Equipment.Rod="Rod_Bamboo" d.Equipment.Rods.Rod_Bamboo=true end for id,x in a.Dex or {} do d.Fishdex[id]={Captures=x.n or 1,MaxWeight=x.kg or 0,MaxSize=x.m or 0,BestCategory="Normal",Categories={Normal=true},Regions={}} end return d end
 -- soma ao perfil salvo o que aconteceu enquanto ele carregava
 local function junta(d,x)
 	for _,n in {"Coins","FishingXP","Captures","SemMitico"} do d[n]+=x[n] end d.Coins-=EC.MoedasIniciais

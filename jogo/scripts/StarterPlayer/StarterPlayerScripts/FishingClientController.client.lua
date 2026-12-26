@@ -20,7 +20,7 @@ end
 local function perto() local r=hrp() if not r then return false end for _,z in CS:GetTagged("ZonaPesca") do local q=z:GetAttribute("Raio") or 0 if (z.Position.X-r.Position.X)^2+(z.Position.Z-r.Position.Z)^2<(q+30)^2 then return true end end return false end
 local aguaPerto=false
 task.spawn(function() local rp=RaycastParams.new() rp.FilterType=Enum.RaycastFilterType.Include rp.FilterDescendantsInstances={workspace.Terrain}
-	while true do task.wait(0.4) local r=hrp() local ok=false if r and perto() then for i=0,7 do for _,d in {10,24,40} do local a=i*math.pi/4 local h=workspace:Raycast(r.Position+V(math.cos(a)*d,12,math.sin(a)*d),V(0,-60,0),rp) if h and h.Material==Enum.Material.Water then ok=true break end end if ok then break end end end aguaPerto=ok end end)
+	while true do task.wait(0.4) local r=hrp() local ok=false if r and perto() then for i=0,7 do for _,d in {10,24,40} do local a=i*math.pi/4 local h=workspace:Raycast(r.Position+V(math.cos(a)*d,12,math.sin(a)*d),V(0,-60,0),rp) if h and h.Material==Enum.Material.Water then ok=true break end end if ok then break end end end aguaPerto=ok pl:SetAttribute("AguaPerto",ok or nil) end end)
 
 -- ===== mira: pontinhos do arco e alvo na água =====
 local guia={} do for i=1,16 do local p=X.Base(V(0,-50,0)) p.Shape=Enum.PartType.Ball p.Material=Enum.Material.Neon p.Transparency=1 p.CastShadow=false guia[i]=p end
@@ -36,7 +36,7 @@ local function equipado() local a=ator() return a and a.hook end
 local MOT={raso="Aqui é raso demais",longe="Lance mais perto",semzona="Aqui não tem peixe"}
 local function volta(t) local k=seq task.delay(t,function() if seq==k then K.FOV(70) muda(equipado() and "Equipped" or "Idle") end end) end
 local function invalido(m)
-	muda("InvalidCast") U.Aviso(MOT[m] or "Lance no mar",C.Img.Anzol,Color3.fromRGB(255,190,110)) X.Som("Beliscada",{vol=0.7}) E.Vibrar("UIClick")
+	muda("InvalidCast") U.Aviso(MOT[m] or "Lance o anzol na água!",C.Img.Anzol,Color3.fromRGB(255,190,110)) X.Som("Beliscada",{vol=0.7}) E.Vibrar("UIClick")
 	local k=seq task.delay(0.2,function() if seq==k then muda("ReelingBack") X.Som("Corrida",{vol=0.8,tom=1.3}) volta(0.6) end end)
 end
 local function chegou() -- o anzol tocou em alguma coisa
@@ -137,7 +137,7 @@ Run:BindToRenderStep("PescaCliente",Enum.RenderPriority.Camera.Value+2,function(
 	-- espera viva
 	if est=="WaitingForBite" and h then K.FOV(63) if math.random()<dt*0.7 then X.Anel(h.pos,2.2,1.3,1) end if math.random()<dt*0.4 then X.Bolhas(h.pos+V(math.random()*3-1.5,0,math.random()*3-1.5),4) end
 		if segura>0 and os.clock()-segura>0.45 then segura=0 R.FishingInput:FireServer("Cancel",tok) muda("ReelingBack") volta(0.65) end end
-	U.Lancar(not pl:GetAttribute("JanelaAberta") and (((est=="Equipped" or (est=="Aiming" and mira)) and aguaPerto and "lancar") or (est=="Idle" and aguaPerto and "pegar") or nil) or nil)
+	U.Lancar(not pl:GetAttribute("JanelaAberta") and (((est=="Equipped" or (est=="Aiming" and mira)) and aguaPerto and "lancar") or (est=="Idle" and aguaPerto and pl:FindFirstChild("Backpack") and pl.Backpack:FindFirstChildWhichIsA("Tool") and "pegar") or nil) or nil)
 end)
 -- piloto de teste (só no Studio): player:SetAttribute("Robo","bom" | "arrebenta" | "foge") pesca sozinho
 if Run:IsStudio() then task.spawn(function() local ap=false local function b(x) if x~=ap then ap=x E.Simular(x) end end local desde,ant=0,""

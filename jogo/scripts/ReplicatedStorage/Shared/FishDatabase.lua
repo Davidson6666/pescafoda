@@ -24,8 +24,8 @@ local VILA,SOLAR={"MarDaVila","Transicao"},{"RecifeSolar","Transicao"}
 D.Especies={
 	Sardinha ={Nome="Sardinha-prateada",Modelo="Sardinha_prateada",Raridade="Comum",Mares=VILA,Kg={0.1,0.3},Metros={0.14,0.24},Valor=8,XP=6},
 	Palhaco  ={Nome="Peixe-palhaço",Modelo="Peixe_palhaco",Raridade="Comum",Mares=VILA,Kg={0.1,0.25},Metros={0.09,0.16},Valor=10,XP=7,Luta={PullInterval=0.7,DirectionChangeRate=2}},
-	Borboleta={Nome="Peixe-borboleta",Modelo="Peixe_borboleta",Raridade="Comum",Mares=SOLAR,Kg={0.15,0.4},Metros={0.12,0.22},Valor=14,XP=9},
-	Papagaio ={Nome="Peixe-papagaio",Modelo="Peixe_papagaio",Raridade="Comum",Mares=SOLAR,Kg={1.2,4},Metros={0.3,0.55},Valor=18,XP=10},
+	Borboleta={NoRecife=true,Nome="Peixe-borboleta",Modelo="Peixe_borboleta",Raridade="Comum",Mares=SOLAR,Kg={0.15,0.4},Metros={0.12,0.22},Valor=14,XP=9},
+	Papagaio ={NoRecife=true,Nome="Peixe-papagaio",Modelo="Peixe_papagaio",Raridade="Comum",Mares=SOLAR,Kg={1.2,4},Metros={0.3,0.55},Valor=18,XP=10},
 	Caranguejo={Nome="Caranguejo-azul",Modelo="Caranguejo_azul",Raridade="Incomum",Mares=VILA,Kg={0.4,1.1},Metros={0.18,0.3},Valor=26,XP=14,Luta={PullStrength=0.6,Resposta=7}},
 	Baiacu   ={Nome="Baiacu-lua",Modelo="Baiacu_lua",Raridade="Incomum",Mares=VILA,Kg={0.8,2.4},Metros={0.22,0.4},Valor=30,XP=15,Hora="noite"},
 	Barracuda={Nome="Barracuda-coral",Modelo="Barracuda_Coral",Raridade="Incomum",Mares=SOLAR,Kg={4,12},Metros={0.8,1.4},Valor=42,XP=20,Luta={PullStrength=1,PullDuration=0.4,Resposta=12}},

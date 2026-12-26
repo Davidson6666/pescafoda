@@ -1,6 +1,6 @@
 -- FishRollService: sorteia espécie, peso, tamanho e categoria. Só o servidor chama.
 local RS=game:GetService("ReplicatedStorage") local L=game:GetService("Lighting")
-local D=require(RS.Shared.FishDatabase) local EC=require(script.Parent.EconomyService)
+local D=require(RS.Shared.FishDatabase) local EC=require(script.Parent.EconomyService) local LJ=require(RS.Shared.LojaConfig)
 local F={} local rng=Random.new()
 local function noite() local h=L.ClockTime return h>=18.3 or h<5.9 end
 -- chance (0..1) de um Mítico neste lance; 0 = condições não cumpridas. n: tentativas válidas sem Mítico
@@ -13,7 +13,7 @@ function F.ChanceMitico(e,ctx,n)
 end
 function F.Peso(e,ctx)
 	if e.Mitico then return 0 end
-	if not table.find(e.Mares,ctx.mar) then return 0 end
+	if not table.find(e.Mares,ctx.mar) and not (e.NoRecife and ctx.tipo=="Recife") then return 0 end
 	if e.Hora=="noite" and not noite() then return 0 end
 	if e.ProfMin and ctx.prof<e.ProfMin then return 0 end
 	local w=D.PesoDaRaridade[e.Raridade]
@@ -21,7 +21,7 @@ function F.Peso(e,ctx)
 	if e.LuaCheia and workspace:GetAttribute("LuaCheia") then w*=e.LuaCheia end
 	local i=table.find(D.OrdemRaridade,e.Raridade)
 	if i>=3 then w*=1+math.clamp((ctx.forca or 0)/150,0,1)*0.8 if ctx.prof>18 then w*=1.35 end if cl=="Chuva" then w*=1.2 end end
-	if ctx.isca and e.Isca==ctx.isca then w*=3 end
+	local q=ctx.isca and LJ.Isca[ctx.isca] if q and q.Atrai and q.Atrai[e.Id] then w*=LJ.BonusIsca end
 	return w
 end
 function F.Sortear(ctx,forcado)

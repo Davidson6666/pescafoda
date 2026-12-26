@@ -2,7 +2,7 @@
 local Players=game:GetService("Players") local Run=game:GetService("RunService") local RS=game:GetService("ReplicatedStorage")
 local C=require(RS.Shared.FishingConfig) local FS=require(RS.Shared.Modules.FightSim) local P=require(RS.Shared.RarityPresentationConfig) local D=require(RS.Shared.FishDatabase)
 local A=require(script.Parent.AntiExploitFishingService) local CV=require(script.Parent.CastValidator) local Roll=require(script.Parent.FishRollService) local Rew=require(script.Parent.RewardService)
-local R=RS.Remotes local STUDIO=Run:IsStudio()
+local TU=require(script.Parent.TutorialService) local EQ=require(script.Parent.EquipmentService) local R=RS.Remotes local STUDIO=Run:IsStudio()
 local ses={} local rng=Random.new()
 local TRAVA={Casting=true,ProjectileFlight=true,InvalidCast=true,WaterImpact=true,WaitingForBite=true,Nibble=true,Hooked=true,Fighting=true,Caught=true,Escaped=true,ReelingBack=true}
 
@@ -75,10 +75,10 @@ R.RequestCast.OnServerEvent:Connect(function(pl,dir,forca,pos)
 	end
 	estado(pl,s,"WaterImpact") task.wait(0.5) if not vivo(pl,s,tok) then return end
 	estado(pl,s,"WaitingForBite")
-	local forc=s.teste
+	local forc=s.teste or TU.Forcado(pl)
 	local sorte=not forc and Rew.Sorte(pl) or nil
 	s.peixe=Roll.Sortear({sorte=sorte,barco=embarcado(ch),mar=v.zona:GetAttribute("Mar"),tipo=v.zona:GetAttribute("Tipo"),prof=v.prof,forca=s.forca,isca=ch:GetAttribute("Isca")},forc) if sorte then Rew.GuardaSorte(pl,sorte.n) end
-	if not s.peixe then falha(pl,s,"Escapou") return end
+	if not s.peixe then falha(pl,s,"Escapou") return end EQ.UsarIsca(pl)
 	task.wait(forc and rng:NextNumber(1.2,2) or rng:NextNumber(C.Espera.Min,C.Espera.Max)) if not vivo(pl,s,tok) then return end
 	mordida(pl,s,tok)
 end)

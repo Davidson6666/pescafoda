@@ -21,7 +21,7 @@ O design completo está em [docs/DESIGN.md](docs/DESIGN.md). Onde ele diverge do
 
 ## Estado atual (26/12/2026)
 
-**Em desenvolvimento.** O ciclo pescar → guardar → vender já funciona no Studio. Falta onde gastar as moedas.
+**Em desenvolvimento.** O caminho do **Porto Maré Baixa até a Ilha Coralina** já funciona no Studio, do tutorial à compra da Lancha Coral. Os outros mares estão só configurados.
 
 | Sistema | Situação |
 |---|---|
@@ -31,10 +31,12 @@ O design completo está em [docs/DESIGN.md](docs/DESIGN.md). Onde ele diverge do
 | Cena de captura mítica | Feito |
 | Bolsa, Fishdex e Mercado | Feito |
 | Salvamento de progresso | Código pronto, falta testar com o DataStore real |
-| Barcos | Navegação básica |
-| Varas e iscas | Modelos prontos, falta a loja |
-| NPCs | Parados; só o Nilo tem função |
-| Missões, minimapa, compra de barcos | Não começado |
+| Tutorial em 3 etapas, com seta e marcador até o objetivo | Feito |
+| NPCs e lojas (varas, iscas, peixes, estaleiro) | Feito |
+| Missões principais do Porto, secundárias e diárias | Feito |
+| Lancha Coral, rota até Coralina e viagem rápida | Feito |
+| Missões principais da Ilha Coralina e próximas ilhas | Só configurado |
+| Minimapa | Não começado |
 
 ## O que já foi feito
 
@@ -56,6 +58,22 @@ O design completo está em [docs/DESIGN.md](docs/DESIGN.md). Onde ele diverge do
 - Apresentação diferente por raridade. Mítico com chance-base de 1 em 1.000.000, condições próprias e proteção contra azar.
 - Opção de reduzir efeitos e de pular a cena mítica.
 
+### Tutorial, NPCs e missões
+- **Tutorial:** pegar a vara com o Capitão Dário, pescar o primeiro peixe e vender ao Nilo. Continua de onde parou.
+- **Objetivo sempre visível:** cartão na tela, seta na borda, marcador com distância e trilha no chão.
+- **NPCs do Porto:** Capitão Dário (varas), Nilo (compra peixes), Velha Mara (missões), Luma (estaleiro) e Coral (iscas).
+- **NPCs da Ilha Coralina:** Kai (compra peixes), Jonas (barcos) e Nalu (iscas).
+- **Missões:** 3 principais no Porto, 4 secundárias e 3 pedidos por dia. O servidor paga cada prêmio uma única vez.
+
+### Barcos e ilhas
+- O Bote de Madeira é grátis. A **Lancha Coral** custa 8.000 moedas e só libera depois das 3 missões principais.
+- Rota sem parede invisível: a correnteza devolve quem vai com o barco errado.
+- **Jornada das Ilhas:** mostra onde você está, o que falta e a viagem rápida para ilhas já descobertas.
+
+| Missões | Estaleiro | Jornada das Ilhas |
+|---|---|---|
+| ![Missões](docs/imagens/missoes.jpg) | ![Estaleiro](docs/imagens/estaleiro.jpg) | ![Jornada](docs/imagens/jornada.jpg) |
+
 ### Coleção e economia
 - **Bolsa de Pesca:** peixe individual, filtros, ordenação, favorito, proteção e 300 vagas.
 - **Fishdex:** silhuetas, modelo girando, recordes pessoais e globais. O registro fica mesmo depois da venda.
@@ -74,12 +92,11 @@ Partes que já existem, mas estão incompletas:
 - [ ] Testar o salvamento com o DataStore real (ligar *Game Settings > Security > Enable Studio Access to API Services*).
 - [ ] Testar em celular de verdade: toque, leitura e desempenho.
 - [ ] Testar com vários jogadores ao mesmo tempo.
-- [ ] Dar vida aos NPCs. **É o próximo passo.**
-- [ ] Abrir a loja de varas e iscas da Bia. Hoje elas aparecem como "em breve".
-- [ ] Fazer vara e isca trocarem de verdade no jogo depois da compra.
+- [ ] Criar as 4 missões principais da Ilha Coralina. Sem elas, a jornada para ali.
+- [ ] Modelar o Barco da Neblina. Hoje ele usa o ícone do Bote.
 - [ ] Mostrar no aquário os peixes marcados com "Exibir no aquário". Hoje só fica marcado.
 - [ ] Usar o XP de pescador. Ele já é salvo, mas não há níveis nem recompensas.
-- [ ] Equilibrar os preços e o ganho por hora com testes reais.
+- [ ] Equilibrar os preços com testes reais. Pela simulação, juntar as 8.000 moedas da Lancha leva de 165 a 200 capturas, além dos prêmios das missões.
 - [ ] Rugido próprio para a criatura mítica (hoje usa som da biblioteca do Roblox).
 - [ ] Dar nome à experiência no Roblox e publicar.
 
@@ -87,20 +104,19 @@ Partes que já existem, mas estão incompletas:
 
 Previsto no documento de design para a **primeira versão**:
 
-- [ ] Missões principais, começando pelo tutorial do Capitão Dário.
-- [ ] Oficina da Luma: comprar e melhorar barcos.
+- [ ] Oficina da Luma: melhorar barcos.
 - [ ] Integridade e combustível do barco, com punição leve ao falhar no mar.
 - [ ] Minimapa com névoa nas áreas não visitadas.
 - [ ] Pódio e ranking de maiores capturas no porto.
 - [ ] Mais espécies: 15 prontas, meta de 25 a 40.
 - [ ] Evento lendário em três fases no Recife Solar.
-- [ ] Modo fácil da pesca e tutorial.
+- [ ] Modo fácil da pesca.
 
 Previsto para **depois do lançamento**:
 
 - [ ] Mangue Nebuloso, Mar Glacial, Mar Vulcânico e Oceano Abissal.
 - [ ] Variantes de peixe (dourado, albino, elemental etc.).
-- [ ] Pedidos diários, contratos semanais e missões ocultas.
+- [ ] Contratos semanais e missões ocultas.
 - [ ] Temporadas com Hall da Fama.
 - [ ] Trocas entre jogadores.
 
@@ -142,18 +158,23 @@ Nos scripts, `.server.lua` é Script, `.client.lua` é LocalScript e `.lua` é M
 | Preços | `Shared/EconomyConfig` |
 | Espécies e chances | `Shared/FishDatabase` |
 | Dificuldade da pesca | `Shared/FishingConfig` |
+| Varas e iscas à venda | `Shared/LojaConfig` |
+| Barcos, ilhas e rotas | `Shared/BoatConfig` |
+| Missões e prêmios | `Shared/QuestConfig` |
+| NPCs e falas | `Shared/NPCConfig` |
+| Tutorial | `Shared/TutorialConfig` |
 | Bolsa, proteção e aquário | `Shared/InventoryConfig` |
 | Clima, horário e zonas | `Shared/Config/WorldConfig` |
 
 ## Como remontar no Studio
 
-O jogo oficial é o lugar salvo no Roblox. **Este repositório é uma cópia exportada da versão 50 e não sincroniza sozinho.** A remontagem abaixo ainda não foi testada do zero.
+O jogo oficial é o lugar salvo no Roblox. **Este repositório é uma cópia exportada da versão 57 e não sincroniza sozinho.** A remontagem abaixo ainda não foi testada do zero.
 
 1. Abra um Baseplate vazio e apague a Baseplate.
 2. Insira os `.rbxm` de `jogo/instancias` (botão direito > *Insert from File*):
    - `Mapa_World` e `Workspace_outros` em **Workspace**;
    - `Assets` e `Remotes` em **ReplicatedStorage**;
-   - `StarterGui`, `StarterPack` e `Lighting` nos serviços de mesmo nome.
+   - `StarterGui` e `Lighting` nos serviços de mesmo nome.
 3. Recrie os scripts de `jogo/scripts` nas mesmas pastas. No Windows ou Mac, o [Rojo](https://rojo.space) pode ajudar.
 4. O relevo não vai no `.rbxm`. No modo de edição, rode na Command Bar:
    ```lua
@@ -164,4 +185,4 @@ Os modelos e imagens usam IDs da conta que fez o upload. Em outra conta, pode se
 
 ## Testes no Studio
 
-O painel **TESTE** só aparece no Studio. Ele força raridades, espécies e tamanhos, dá peixes e zera o perfil.
+O painel **TESTE** só aparece no Studio. Ele força raridades, espécies e tamanhos, dá peixes e moedas, cumpre missões e zera o perfil.

@@ -25,6 +25,9 @@ Run.Heartbeat:Connect(function(dt)
 		if b.root.Parent then
 			local thr=b.seat.Occupant and b.seat.ThrottleFloat or 0 local st=b.seat.Occupant and b.seat.SteerFloat or 0
 			local alvo=thr*b.max*(thr<0 and 0.4 or 1)
+			local nr=m:GetAttribute("NovoRumo") if nr then m:SetAttribute("NovoRumo",nil) b.yaw=nr b.sp=0 end
+			-- rota bloqueada: a correnteza vira a proa e leva o barco de volta (-1 oeste, 1 leste)
+			local vo=m:GetAttribute("Volta") if vo then st=0 alvo=24 local q=(vo<0 and math.pi/2 or -math.pi/2)-b.yaw q=(q+math.pi)%(2*math.pi)-math.pi b.yaw+=q*math.min(1,dt*2.2) end
 			b.sp+=(alvo-b.sp)*math.min(1,dt*(math.abs(alvo)>math.abs(b.sp) and 0.9 or 0.6))
 			b.yaw-=st*dt*(0.35+0.75*math.min(1,math.abs(b.sp)/b.max))*(b.sp<-1 and -1 or 1)
 			local p=b.root.Position local ph=p.X*0.03+p.Z*0.04
