@@ -106,12 +106,19 @@ Previsto para **depois do lançamento**:
 
 ## Monetização
 
-O jogo vai ter Robux, com **gamepasses baratas**: a ideia é muita gente comprar, não poucos pagando caro. A lista e os preços ainda serão definidos.
+O jogo vai ter Robux, com **gamepasses baratas**: a ideia é muita gente comprar, não poucos pagando caro. Para o lançamento:
+
+| Gamepass | O que faz | Preço inicial |
+|---|---|---|
+| Vender de qualquer lugar | Abre o mercado sem voltar ao porto | 79 Robux |
+| Bolsa Gigante | De 300 para 600 peixes | 49 Robux |
+| Pacote de Visuais | Skins de vara, boia e rastro da linha | 59 Robux |
+
+Chance de Mítico e vantagem no ranking não serão vendidas. Os passes ainda não foram criados.
 
 ## Decisões em aberto
 
 - [ ] Data e escopo do lançamento.
-- [ ] Lista final de gamepasses, preços e o que nunca será vendido.
 - [ ] Quem mais participa do projeto e com qual função.
 - [ ] Licença do código e da arte. Sem uma licença definida, os direitos continuam reservados.
 
