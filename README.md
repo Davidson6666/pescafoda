@@ -104,10 +104,14 @@ Previsto para **depois do lançamento**:
 - [ ] Temporadas com Hall da Fama.
 - [ ] Trocas entre jogadores.
 
+## Monetização
+
+O jogo vai ter Robux, com **gamepasses baratas**: a ideia é muita gente comprar, não poucos pagando caro. A lista e os preços ainda serão definidos.
+
 ## Decisões em aberto
 
 - [ ] Data e escopo do lançamento.
-- [ ] Se o jogo vai ter Robux (passes, cosméticos) e o que nunca será vendido.
+- [ ] Lista final de gamepasses, preços e o que nunca será vendido.
 - [ ] Quem mais participa do projeto e com qual função.
 - [ ] Licença do código e da arte. Sem uma licença definida, os direitos continuam reservados.
 
