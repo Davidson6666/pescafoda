@@ -1,0 +1,24 @@
+-- BolsaUI: a Bolsa de Pesca (Peixes, Iscas, Varas, Itens especiais).
+local RS=game:GetService("ReplicatedStorage") local K=require(script.Parent:WaitForChild("UIKit")) local E=require(script.Parent:WaitForChild("InventarioEstado")) local IC=require(RS.Shared.InventoryConfig) local R=RS.Remotes
+local B={} local g=K.PG:WaitForChild("FishingInventoryUI") local f=g.Janela local pg=f.PagPeixes local det=f.Detalhe local sel local aba="Peixes" local L,F
+local j
+local function detalhe() local x=sel and E.Fish[sel] det.Dica.Visible=x==nil det.Conteudo.Visible=x~=nil if not x then return end local c=det.Conteudo
+	K.FotoPeixe(c.Peixe,x.SpeciesId,x.Category) c.Nome.Text=x.SpeciesName c.Tipo.Text=K.mai(x.Rarity==x.Category and x.Rarity or x.Rarity.."  ·  "..x.Category) c.Tipo.TextColor3=K.Cor(x.Rarity) local l=c.Linhas l.Valor.T.Text=K.num(x.SellValue).." moedas" l.Peso.T.Text=K.kg(x.WeightKg) l.Tamanho.T.Text=K.m(x.SizeMeters) l["Região"].T.Text=IC.Mares[x.CaughtRegion] or "-" l.Pescado.T.Text=os.date("%d/%m  %H:%M",x.CaughtAt)
+	local b=c.Botoes K.Marca(b.Favorito,x.IsFavorite) K.Marca(b.Protegido,x.IsProtected) b.Protegido.T.Text=x.IsProtected and "Protegido" or "Proteger" K.Marca(b.Aquario,x.DisplaySlot~=nil) b.Aquario.T.Text=x.DisplaySlot and "No aquário (vaga "..x.DisplaySlot..")" or "Exibir no aquário" for _,q in b:GetChildren() do q.Simbolo.ImageColor3=q.T.TextColor3 end end
+local function peixes(topo) local n=E.Quantos() f.Abas.Lotacao.Text=n.."/"..IC.Capacidade f.Abas.Lotacao.TextColor3=n>=IC.Capacidade and Color3.fromRGB(255,120,100) or K.SUAVE local l=K.Filtra(E.Fish,F) L.Dados(l,topo) pg.Vazio.Visible=#l==0 pg.Vazio.T.Text=n==0 and "Nenhum peixe aqui ainda. Bora pescar!" or "Nenhum peixe com esses filtros." detalhe() end
+local BONUS={Bait_Abyssal="Atrai criaturas lendárias do fundo.",Bait_Worm="Clássica. Nunca acaba."}
+local function itens() local p=f.PagItens for _,c in p:GetChildren() do if c:IsA("GuiObject") then c:Destroy() end end local A=RS.Assets.FishingGear local l={}
+	if aba=="Varas" then for _,m in A.Rods:GetChildren() do l[#l+1]={n=m:GetAttribute("Nome"),i=K.Vara[m.Name] or 0,d="Força "..(m:GetAttribute("Forca") or 0)..". Aguenta mais tensão na luta.",o=m:GetAttribute("Preco") or 0,tem=E.Equipment.Rods[m.Name],uso=E.Equipment.Rod==m.Name,p=m:GetAttribute("Preco")} end
+	elseif aba=="Iscas" then for _,m in A.Baits:GetChildren() do local q=E.Equipment.Baits[m.Name] l[#l+1]={n=m:GetAttribute("Nome"),i=K.Isca[m.Name] or 9,d=BONUS[m.Name] or "Atrai espécies especiais.",o=K.Isca[m.Name] or 99,tem=q~=nil,q=q,uso=E.Equipment.Bait==m.Name} end end
+	table.sort(l,function(a,b) return a.o<b.o end) local w=f.PagItens.AbsoluteSize.X/K.S local cols=math.max(1,math.floor((w-4)/246))
+	for i,x in l do local c=g.Modelos.Item:Clone() c.Visible=true c.Position=UDim2.fromOffset(((i-1)%cols)*246+4,((i-1)//cols)*206+3) K.Icone(c.Icone,x.i) c.Nome.Text=x.n c.Desc.Text=x.d c.Cadeado.Visible=not x.tem c.Icone.ImageTransparency=x.tem and 0 or 0.45 c.Estado.Text=x.uso and "Em uso" or x.tem and (x.q and x.q>=0 and "Você tem "..x.q or "Sua") or x.p and K.num(x.p).." moedas · em breve na loja" or "Em breve na loja" c.Estado.TextColor3=x.uso and K.TEAL or x.tem and Color3.new(1,1,1) or K.SUAVE c.Borda.Color=x.uso and K.GOLD or K.LINHA c.Parent=p end
+	p.CanvasSize=UDim2.fromOffset(0,math.ceil(#l/cols)*206+6) end
+local function troca(n) aba=n K.FechaMenu() for _,b in f.Abas:GetChildren() do if b:IsA("TextButton") then K.Marca(b,b.Name==n) end end local pe=n=="Peixes" pg.Visible=pe det.Visible=pe f.PagItens.Visible=not pe f.PagItens.Size=UDim2.new(1,-36,1,-148) if pe then peixes() else itens() if n=="Especiais" then local v=pg.Vazio:Clone() v.Visible=true v.T.Text="Mapas, talismãs e outros achados vão aparecer aqui." v.Parent=f.PagItens f.PagItens.CanvasSize=UDim2.new() end end end
+j=K.Janela("FishingInventoryUI",function() troca("Peixes") peixes(true) end) B.Janela=j
+F=K.Filtros(j,pg.Filtros,function() peixes(true) end)
+L=K.Lista(pg.Lista,g.Modelos.Cartao,function(c,x) K.Cartao(c,x) c.Marcado.Visible=x.UniqueId==sel c.Marcado.Bola.Visible=false c.Selos.Visible=true end,function(x) sel=x.UniqueId L.Pinta() detalhe() end,function(x) R.RequestToggleFavorite:InvokeServer(x.UniqueId) end)
+for _,b in f.Abas:GetChildren() do if b:IsA("TextButton") then K.Toque(b,function() troca(b.Name) end) end end
+local bs=det.Conteudo.Botoes K.Toque(bs.Favorito,function() if sel then R.RequestToggleFavorite:InvokeServer(sel) end end) K.Toque(bs.Protegido,function() if sel then R.RequestToggleProtection:InvokeServer(sel) end end)
+K.Toque(bs.Aquario,function() if sel then local r=R.RequestToggleDisplay:InvokeServer(sel) if r=="cheio" then bs.Aquario.T.Text="As "..IC.VagasAquario.." vagas estão cheias" task.delay(1.6,detalhe) end end end)
+E.Mudou:Connect(function(q) local s=f.Topo.Saldo.T s.Text=K.num(E.Coins) if g.Enabled and aba=="Peixes" then peixes() end end)
+return B
