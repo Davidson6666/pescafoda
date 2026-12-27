@@ -231,6 +231,7 @@ def assa(b,tam=1024,smp=20,peso=1.7):
         n=b.ossos[ba[p.index].value]
         if n.endswith(('LowerArm','Hand')): d=(6 if n[0]=='L' else -6,0,0)
         elif n.endswith(('LowerLeg','Foot')): d=(0,0,-6)
+        elif n.endswith('UpperArm') and b.nome=='Tome': d=(2.5 if n[0]=='L' else -2.5,0,0) # manga branca: a sombra do corpo aparecia ao dobrar o braço
         else: continue
         for v in p.vertices: mov[v]=base[v]+d
     me.vertices.foreach_set('co',mov.ravel()); me.update()
