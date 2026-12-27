@@ -21,7 +21,7 @@ function F.Peso(e,ctx)
 	if e.LuaCheia and workspace:GetAttribute("LuaCheia") then w*=e.LuaCheia end
 	local i=table.find(D.OrdemRaridade,e.Raridade)
 	if i>=3 then w*=1+math.clamp((ctx.forca or 0)/150,0,1)*0.8 if ctx.prof>18 then w*=1.35 end if cl=="Chuva" then w*=1.2 end end
-	local q=ctx.isca and LJ.Isca[ctx.isca] if q and q.Atrai and q.Atrai[e.Id] then w*=LJ.BonusIsca end
+	local q=ctx.isca and LJ.Isca[ctx.isca] if q and q.Atrai and q.Atrai[e.Id] then w*=LJ.BonusIsca end if ctx.ajuda then w*=ctx.ajuda[e.Id] or 1 end
 	return w
 end
 function F.Sortear(ctx,forcado)

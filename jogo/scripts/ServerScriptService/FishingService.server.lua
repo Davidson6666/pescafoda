@@ -86,7 +86,7 @@ R.RequestCast.OnServerEvent:Connect(function(pl,dir,forca,pos)
 	estado(pl,s,"WaitingForBite") if s.ensino then TU.Passo(pl,"FishingIntro_Hook") end
 	local forc=s.teste or TU.Forcado(pl)
 	local sorte=not forc and Rew.Sorte(pl) or nil
-	s.peixe=Roll.Sortear({sorte=sorte,barco=embarcado(ch),mar=v.zona:GetAttribute("Mar"),tipo=v.zona:GetAttribute("Tipo"),prof=v.prof,forca=s.forca,isca=ch:GetAttribute("Isca")},forc) if sorte then Rew.GuardaSorte(pl,sorte.n) end
+	s.peixe=Roll.Sortear({ajuda=Rew.Ajuda(pl),sorte=sorte,barco=embarcado(ch),mar=v.zona:GetAttribute("Mar"),tipo=v.zona:GetAttribute("Tipo"),prof=v.prof,forca=s.forca,isca=ch:GetAttribute("Isca")},forc) if sorte then Rew.GuardaSorte(pl,sorte.n) end
 	if not s.peixe then falha(pl,s,"Escapou") return end EQ.UsarIsca(pl)
 	task.wait(forc and rng:NextNumber(1.2,2) or rng:NextNumber(C.Espera.Min,C.Espera.Max)) if not vivo(pl,s,tok) then return end
 	mordida(pl,s,tok)

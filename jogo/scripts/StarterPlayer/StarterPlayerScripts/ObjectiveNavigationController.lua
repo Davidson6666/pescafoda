@@ -3,7 +3,7 @@
 local RS=game:GetService("ReplicatedStorage") local Run=game:GetService("RunService") local PF=game:GetService("PathfindingService") local pl=game:GetService("Players").LocalPlayer local P=script.Parent
 local K=require(P:WaitForChild("UIKit")) local E=require(P:WaitForChild("InventarioEstado")) local S=require(P:WaitForChild("ProgressoEstado")) local X=require(P:WaitForChild("FishingVFXController")) local LJ=require(P:WaitForChild("LojaUI")) local IN=require(P:WaitForChild("FishingInputController"))
 local TC=require(RS.Shared.TutorialConfig) local Q=require(RS.Shared.QuestConfig) local NC=require(RS.Shared.NPCConfig) local B=require(RS.Shared.BoatConfig) local C=require(RS.Shared.FishingConfig)
-local N={} local V=Vector3.new local g=K.PG:WaitForChild("TutorialUI") local ob,mk=g.ObjectiveTracker,g.WorldMarkerTemplate K.Escala(ob.Escala) K.Escala(mk.Escala)
+local FD=require(RS.Shared.FishDatabase) local WC=require(RS.Shared.Config.WorldConfig) local LG=game:GetService("Lighting") local N={} local V=Vector3.new local g=K.PG:WaitForChild("TutorialUI") local ob,mk=g.ObjectiveTracker,g.WorldMarkerTemplate K.Escala(ob.Escala) K.Escala(mk.Escala)
 local CIANO=Color3.fromRGB(52,222,206) local desvio local atual local ultimaChave
 local function hrp() return pl.Character and pl.Character:FindFirstChild("HumanoidRootPart") end
 local function flat(a,b) return ((a.X-b.X)^2+(a.Z-b.Z)^2)^0.5 end
@@ -13,6 +13,14 @@ local function comNPC(o,id) local c=NC.NPC[id] o.npc=id o.pos=c.Pos+(id=="NiloFi
 local function icone(o,x) o.folha,o.icone=x.Folha,x.Icone return o end
 -- ===== qual é o objetivo agora =====
 local function il0(i) return i=="PortoMareBaixa" end -- a margem do tutorial fica no Porto
+-- minutos de verdade até anoitecer; nil se já é noite
+local function faltaNoite() local h=LG.ClockTime if h>=18.3 or h<5.9 then return nil end return math.max(1,math.ceil((18.3-h)/24*WC.DuracaoDoDia/60)) end
+local function esperaNoite() local m=faltaNoite() return m and "Anoitece em "..m.." min. " or nil end
+-- missões da Ilha Coralina: o que fazer agora e onde
+local function recife(q,o,p) local il=B.Ilha[q.Ilha] local lugar=not pl:GetAttribute("AguaPerto") and flat(p,il.Pesca)>16 and il.Pesca+V(0,6,0) or nil
+	if q.Tipo=="vendermar" then local b=0 for _,x in E.Fish do if x.CaughtRegion==q.Mar then b+=1 end end if b>0 and o.n+b>=q.Alvo then o.chave=q.Id.."_vender" o.n=nil o.texto="Agora venda os peixes do recife ao "..NC.NPC[q.NPC].DisplayName.."." return comNPC(o,q.NPC) end o.n=math.min(q.Alvo,o.n+b) o.texto="Pesque peixes do Recife Solar." o.pos=lugar
+	elseif q.Tipo=="registrar" then local l={} local soNoite=true for _,id in q.Lista do if not E.Fishdex[id] then local e=FD.Especies[id] l[#l+1]=e.Nome:gsub("^Peixe%-",""):gsub(" luminoso$",""):lower() if e.Hora~="noite" then soNoite=false end end end o.texto=soNoite and (esperaNoite() or "").."Falta: "..table.concat(l,", ").."." or "Falta: "..table.concat(l,", ").."." o.pos=lugar
+	elseif q.Tipo=="especie" then local n=FD.Especies[q.Lista[1]].Hora=="noite" and esperaNoite() o.n=nil o.texto=n and n..q.Dica or q.Texto if q.Fundo then if flat(p,q.Fundo)<45 then o.texto="Lance aqui! Ele vive nesta água funda." else o.texto=q.Dica o.pos=q.Fundo+V(0,8,0) o.agua=true end else o.pos=lugar end end return o end
 local function base()
 	local r=hrp() if not r or not S.pronto then return nil end local p=r.Position
 	local t=TC.Etapas[S.Tutorial] if t then local o={chave=S.Tutorial,titulo=t.n.."/3 — "..t.Titulo,texto=t.Texto,folha=t.Folha,icone=t.Icone} if t.NPC then return comNPC(o,t.NPC) end
@@ -20,6 +28,7 @@ local function base()
 	if desvio then local c=NC.NPC[desvio] if flat(p,c.Pos)<14 then desvio=nil else return comNPC({chave="ir"..desvio,titulo="Fale com "..c.DisplayName,texto=c.Subtitle,folha=c.Folha,icone=c.Icone},desvio) end end
 	local q=S.Principal()
 	if q then local n=S.Progresso(q) local o=icone({chave=q.Id,titulo=q.Nome,n=n,alvo=q.Alvo},q) if n>=q.Alvo then o.chave=q.Id.."_ok" o.n=nil o.texto="Pronto! Receba o prêmio com "..NC.NPC[q.NPC].DisplayName.."." return comNPC(o,q.NPC) end
+		if not Q.Falou(q,S.Dados()) then local c=NC.NPC[q.NPC] o.chave=q.Id.."_ini" o.n=nil o.texto="Fale com "..c.DisplayName..". Tem um pedido para você." return comNPC(o,q.NPC) end if q.Ilha=="IlhaCoralina" then return recife(q,o,p) end
 		o.texto=q.Texto if q.Tipo=="pecas" then local bd for i,x in Q.Pecas do if not S.Quests.Pecas[tostring(i)] then local d=flat(p,x) if not bd or d<bd then bd=d o.pos=x+V(0,8,0) end end end o.agua=true elseif q.Tipo=="pescar" and not pl:GetAttribute("AguaPerto") then o.pos=TC.Margem+V(0,5,0) elseif q.Tipo=="especies" then o.texto=q.Dica if il0(S.Ilhas.Atual) and not pl:GetAttribute("AguaPerto") then o.pos=TC.Margem+V(0,5,0) end end return o end
 	local il=B.Ilha[S.Ilhas.Atual] local b=il and il.Barco and B.Barco[il.Barco] if not b or b.EmBreve or not Q.IlhaCompleta(il.Id,S.Dados()) then return nil end local px=B.Ilha[il.Proximo]
 	if S.Ilhas.Descobertas[px.Id] then return nil end
@@ -70,7 +79,7 @@ Run.RenderStepped:Connect(function(dt) t+=dt acum+=dt if acum>=0.2 then acum=0 p
 	if mk.Visible then local c=workspace.CurrentCamera local vs=g.AbsoluteSize local ins=g.AbsolutePosition local q,vis=c:WorldToScreenPoint(pos) K.Ic(mk.Bola.Icone,o.folha,o.icone) local mx,my=70*K.S,74*K.S local x,y=q.X-ins.X,q.Y-ins.Y
 		if vis and x>mx and x<vs.X-mx and y>my*1.4 and y<vs.Y-my then local b=math.sin(t*4)*6*K.S mk.Position=UDim2.fromOffset(x,y+b) mk.Ponta.Position=UDim2.new(0.5,0,1,2) mk.Ponta.Rotation=45
 			local k=ocluso and 0.45 or 0 mk.Bola.BackgroundTransparency=k mk.Bola.Icone.ImageTransparency=k mk.Ponta.BackgroundTransparency=k mk.Bola.Borda.Transparency=k
-		else local l=c.CFrame:PointToObjectSpace(pos) local d=Vector2.new(l.X,-l.Y) if l.Z>0 then d=Vector2.new(l.X,math.abs(l.X)*0.35) end d=d.Magnitude>0.01 and d.Unit or Vector2.new(0,1) local cx,cy=vs.X/2,vs.Y/2 local ex,ey=cx-mx*1.1,cy-my*1.5 local k=math.min(ex/math.max(0.001,math.abs(d.X)),ey/math.max(0.001,math.abs(d.Y))) local pu=1+math.sin(t*5)*0.02 mk.Position=UDim2.fromOffset(cx+d.X*k*pu,cy+d.Y*k*pu) mk.Ponta.Position=UDim2.new(0.5,d.X*34,0.5,d.Y*34) mk.Ponta.Rotation=45+math.deg(math.atan2(d.Y,d.X)) for _,z in {mk.Bola,mk.Ponta} do z.BackgroundTransparency=0 end mk.Bola.Icone.ImageTransparency=0 mk.Bola.Borda.Transparency=0 end end
+		else local l=c.CFrame:PointToObjectSpace(pos) local d=Vector2.new(l.X,-l.Y) if l.Z>0 then d=Vector2.new(l.X,math.abs(l.X)*0.35) end d=d.Magnitude>0.01 and d.Unit or Vector2.new(0,1) local cx,cy=vs.X/2,vs.Y/2 local ex,ey=cx-mx*1.1,cy-my*1.5 local k=math.min(ex/math.max(0.001,math.abs(d.X)),ey/math.max(0.001,math.abs(d.Y))) local pu=1+math.sin(t*5)*0.02 local bx,by=cx+d.X*k*pu,cy+d.Y*k*pu if ob.Visible then local q0=ob.AbsolutePosition-ins local q1=q0+ob.AbsoluteSize if bx<q1.X+mx*0.7 and by<q1.Y+my then by=q1.Y+my*1.25 end end mk.Position=UDim2.fromOffset(bx,by) mk.Ponta.Position=UDim2.new(0.5,d.X*34,0.5,d.Y*34) mk.Ponta.Rotation=45+math.deg(math.atan2(d.Y,d.X)) for _,z in {mk.Bola,mk.Ponta} do z.BackgroundTransparency=0 end mk.Bola.Icone.ImageTransparency=0 mk.Bola.Borda.Transparency=0 end end
 	if hi.Enabled then hi.FillTransparency=0.92+0.05*math.sin(t*3) end
 	-- lugar de pescar: um anel discreto na água e um brilho leve na beira
 	if g.Enabled and o and o.margem and mk.Visible then local M=TC.Margem local k=(t*0.35)%1 poe(a2,V(M.X+24,0.62,M.Z),3+k*6,t*0.15,0.35+0.65*k) poe(a1,V(M.X+4,0.7,M.Z),9,0,0.62+0.08*math.sin(t*2)) elseif a1.q.Enabled then a1.q.Enabled=false a2.q.Enabled=false end

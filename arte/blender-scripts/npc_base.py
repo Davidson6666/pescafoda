@@ -45,7 +45,7 @@ class Boneco:
         R=np.array([P_[i]+np.outer(ca,X[i])*L[i][1]+np.outer(sa,Y[i])*L[i][2] for i in range(len(L))]); s.loft(R,cor,kind,osso=osso)
     def bez(s,p0,p1,p2,m=6): t=np.linspace(0,1,m)[:,None]; return (1-t)**2*A(*p0)+2*t*(1-t)*A(*p1)+t*t*A(*p2)
     def tufo(s,p0,p1,p2,w,cor,cor2=None,th=.45,ref=(1,0,0),n=7,m=6,perfil=None,osso=None):
-        P=s.bez(p0,p1,p2,m); t=np.linspace(0,1,m); k=np.interp(t,[0,.25,.55,.8,1],perfil or [.7,1,.92,.6,.12]); c1=H(cor); c2=H(cor2 or cor)
+        P=s.bez(p0,p1,p2,m); t=np.linspace(0,1,m); k=np.interp(t,[0,.25,.55,.8,1],perfil or [.7,1,.92,.6,.12]); c1=H(cor) if isinstance(cor,str) else cor; c2=c1 if cor2 is None else H(cor2) if isinstance(cor2,str) else cor2
         P_,X,Y=s.quadro(P,ref); a=np.arange(n)*2*math.pi/n; R=np.array([P_[i]+np.outer(np.cos(a),X[i])*w*k[i]+np.outer(np.sin(a),Y[i])*w*th*k[i] for i in range(m)])
         g=np.repeat(t,n); cc=np.vstack([mix(c1,c2,g[:,None]),c1[None],c2[None]]); s.loft(R,lambda v:cc,'cabelo',osso=osso)
     def elips(s,c,r,cor,n=14,m=8,R=None,kind='liso',exp=2,osso=None,corta=None):
@@ -225,7 +225,16 @@ def assa(b,tam=1024,smp=20,peso=1.7):
     im=bpy.data.images.new('T_'+b.nome,tam,tam); 
     for m in me.materials:
         n=m.node_tree.nodes.get('ALVO') or m.node_tree.nodes.new('ShaderNodeTexImage'); n.name='ALVO'; n.image=im; m.node_tree.nodes.active=n
-    bpy.ops.object.bake(type='EMIT'); im.filepath_raw='/root/npc/out/T_%s.png'%b.nome; im.file_format='PNG'; im.save(); im.pack(); return im
+    # afasta antebraços e canelas durante o assado: sem mancha de sombra dentro dos cotovelos e joelhos
+    ba=me.attributes['osso'].data; base=np.array([v.co for v in me.vertices]); mov=base.copy()
+    for p in me.polygons:
+        n=b.ossos[ba[p.index].value]
+        if n.endswith(('LowerArm','Hand')): d=(6 if n[0]=='L' else -6,0,0)
+        elif n.endswith(('LowerLeg','Foot')): d=(0,0,-6)
+        else: continue
+        for v in p.vertices: mov[v]=base[v]+d
+    me.vertices.foreach_set('co',mov.ravel()); me.update()
+    bpy.ops.object.bake(type='EMIT'); me.vertices.foreach_set('co',base.ravel()); me.update(); im.filepath_raw='/root/npc/out/T_%s.png'%b.nome; im.file_format='PNG'; im.save(); im.pack(); return im
 def separa(b,im):
     o=b.o; me=o.data; fm=bpy.data.materials.new('M_'+b.nome); fm.use_nodes=True; nt=fm.node_tree; p=nt.nodes['Principled BSDF']; p.inputs['Roughness'].default_value=.9; t=nt.nodes.new('ShaderNodeTexImage'); t.image=im; nt.links.new(t.outputs[0],p.inputs['Base Color']); me.materials.clear(); me.materials.append(fm)
     me.polygons.foreach_set('material_index',[0]*len(me.polygons)); res=[]

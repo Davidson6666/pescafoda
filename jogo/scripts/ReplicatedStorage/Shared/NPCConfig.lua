@@ -11,7 +11,7 @@ N.NPC={
 	CoralBaitSeller={DisplayName="Coral",Subtitle="Especialista em Iscas",Servico="Iscas",Ilha="PortoMareBaixa",Pos=Vector3.new(119,11,29),Olha=Vector3.new(119,11,0),Folha=1,Icone=10,Acao="Ver iscas",Idle="Alegre",Fala="Cada peixe tem seu petisco!"},
 	TomeColecionador={DisplayName="Tomé",Subtitle="Cuida do Museu",Servico="Fishdex",Ilha="PortoMareBaixa",Pos=Vector3.new(6,11,10),Folha=1,Icone=7,Acao="Abrir Fishdex",Idle="Calmo",Fala="Todo peixe merece um lugar no livro."},
 	KaiFishMerchant={DisplayName="Kai",Subtitle="Compra Peixes",Servico="Peixes",Ilha="IlhaCoralina",Pos=Vector3.new(1905,11,6),Folha=1,Icone=8,Acao="Vender peixes",Idle="Alegre",Fala="Peixe do recife vale ouro!"},
-	JonasMechanic={DisplayName="Seu Jonas",Subtitle="Estaleiro da Ilha",Servico="Barcos",Ilha="IlhaCoralina",Pos=Vector3.new(1724,8,44),Folha=2,Icone=4,Acao="Ver barcos",Idle="Calmo",Fala="Vai zarpar? Eu preparo o barco."},
+	JonasMechanic={DisplayName="Seu Jonas",Subtitle="Estaleiro da Ilha",Servico="Barcos",Ilha="IlhaCoralina",Pos=Vector3.new(1729,9,49),Folha=2,Icone=4,Acao="Ver barcos",Idle="Calmo",Fala="Vai zarpar? Eu preparo o barco."},
 	NaluBaitSeller={DisplayName="Nalu",Subtitle="Varas e Iscas Tropicais",Servico="Iscas",Ilha="IlhaCoralina",Pos=Vector3.new(1940,11,8),Folha=1,Icone=11,Acao="Ver iscas",Idle="Alegre",Fala="Aqui os peixes gostam de fruta!"},
 }
 -- Ícones: Folha 1 = T_IconesHUD, Folha 2 = T_IconesHUD2 (0 missões, 1 mapa, 2 engrenagem, 3 a 7 barcos)

@@ -1,4 +1,4 @@
--- NPCVida: movimento próprio dos NPCs do porto, só no cliente e só perto da câmera. O modelo visual fica em <NPC>.Visual; nada aqui mexe em loja, missão ou conversa.
+-- NPCVida: movimento próprio dos NPCs, só no cliente e só perto da câmera. O modelo visual fica em <NPC>.Visual; nada aqui mexe em loja, missão ou conversa.
 -- Cada pose usa braços com alvo (IK simples): diga onde a mão fica, em studs a partir do centro do corpo (x direita, y cima, z costas).
 local Run=game:GetService("RunService") local CS=game:GetService("CollectionService") local pl=game:GetService("Players").LocalPlayer
 local V,CF,AN=Vector3.new,CFrame.new,CFrame.Angles local M={} local vivos={} local LONGE=130
@@ -22,7 +22,15 @@ function P.LumaMechanic(t) local o={} local c=t%11 local b=math.abs(math.sin(t*3
 	local a={} por(a,"Left",V(-0.36+math.sin(t*6)*0.10,-0.12,-1.05),0.6,AN(1.2,0,0.9)) por(a,"Right",V(0.40-math.sin(t*6)*0.10,-0.12,-1.02),0.6,AN(0.2,0.9,-0.3)) a.Neck=AN(0.05,math.sin(t*0.8)*0.45,0) return mistura(o,a,janela(c,5.4,10,0.7)) end
 function P.CoralBaitSeller(t) local o={} local c=t%12 local q=t*3.6 por(o,"Left",V(-0.42,-0.22,-1.10),0.5,AN(0,0.25,math.sin(t*1.8)*0.04)) por(o,"Right",V(0.02+math.cos(q)*0.12,0.30,-1.02+math.sin(q)*0.10),0.75,AN(0,0,-0.12)) o.Neck=AN(-0.30,0.14+math.sin(t*0.9)*0.05,math.sin(t*1.2)*0.05) -- mistura iscas
 	local a={} for n,v in o do a[n]=v end por(a,"Right",V(0.50,0.86,-0.98),0.6,AN(1.5,0.4,0)) a.Neck=AN(0.02,-0.25,-0.10) return mistura(o,a,janela(c,7,9.6,0.6)) end -- confere a colher
-local OI={VelhaMara="Left"}
+function P.KaiFishMerchant(t) local o={} local c=t%11 local b=math.sin(t*2.1) por(o,"Left",V(-0.72,0.02+b*0.05,-1.18),0.6,AN(0.15+b*0.08,0.5,0)) solto(o,"Right",t) o.Neck=AN(0.02,math.sin(t*0.8)*0.4,b*0.04) o.Waist=AN(0,math.sin(t*1.05)*0.08,0) -- balança o corpo e mostra o peixe
+	local a={} for n,v in o do a[n]=v end por(a,"Left",V(-0.62,0.78+b*0.06,-1.20),0.6,AN(0.2+math.sin(t*8)*0.12,0.6,0)) por(a,"Right",V(1.05+math.sin(t*5)*0.16,0.72+math.sin(t*5)*0.14,-1.02),0.5,AN(0.9,0,0.2)) a.Neck=AN(0.08,0.12,-0.05) return mistura(o,a,janela(c,3.2,7.4,0.6)) end -- chama a freguesia
+function P.JonasMechanic(t) local o={} local c=t%12 local b=math.abs(math.sin(t*2.6)) por(o,"Left",V(-0.28,-0.20,-1.16),0.6,AN(1.35,0,0.5)) por(o,"Right",V(0.66,0.04+0.26*b,-0.96),0.7,AN(0.15-0.25*b,1.0,0)) o.Neck=AN(-0.20,0.10,0) o.Waist=AN(-0.03,0,0) -- testa a marreta na mão
+	local a={} solto(a,"Right",t) por(a,"Left",V(-0.40,1.62,-1.02),0.7,AN(1.45,0,0.9)) a.Neck=AN(0.05,0.35+math.sin(t*0.6)*0.35,0) a.Waist=AN(0,0.12,0) return mistura(o,a,janela(c,5.6,10.4,0.9)) end -- mão na testa, olha o mar
+function P.NaluBaitSeller(t) local o={} local c=t%12 local b=math.sin(t*1.7) por(o,"Left",V(-0.56,-0.24,-1.14),0.55,AN(0,0.25,b*0.05)) solto(o,"Right",t) o.Waist=AN(0,b*0.10,b*0.03) o.Neck=AN(0.02,-b*0.12,b*0.08) -- dança devagar com o cesto
+	local a={} for n,v in o do a[n]=v end local k=math.sin(t*2.2) por(a,"Right",V(0.02+0.5*suave(k),-0.02+0.38*suave(k),-1.12-0.16*suave(k)),0.6,AN(0.9*suave(k),0,0)) a.Neck=AN(-0.16+0.2*suave(k),0.18-0.2*suave(k),0) return mistura(o,a,janela(c,4.4,9.8,0.7)) end -- escolhe uma fruta e oferece
+function P.TomeColecionador(t) local o={} local c=t%13 por(o,"Left",V(-0.50,-0.02,-1.20),0.5,AN(0.35,0.35,0)) por(o,"Right",V(0.10+math.sin(t*1.1)*0.22,0.28,-1.14),0.6,AN(-0.35,0.25,0)) o.Neck=AN(-0.30,0.18+math.sin(t*1.1)*-0.14,0) o.Waist=AN(-0.05,0,0) -- estuda o livro com a lupa
+	local a={} for n,v in o do a[n]=v end por(a,"Right",V(0.62,1.28,-1.10),0.7,AN(0.2,0,0.2)) por(a,"Left",V(-0.86,-0.30,-0.95),0.5,AN(0.1,0.3,0)) a.Neck=AN(0.06,-0.10+math.sin(t*0.9)*0.4,0.05) a.Waist=AN(0.03,0,0) return mistura(o,a,janela(c,7,10.6,0.8)) end -- espia o visitante pela lupa
+local OI={VelhaMara="Left",JonasMechanic="Left",TomeColecionador="Left"}
 local function aceno(id,t) local s=OI[id] or "Right" local g=s=="Right" and 1 or -1 local a={} por(a,s,V((1.42+math.sin(t*9)*0.20)*g,1.72,-0.42),0.4) a[s.."Wrist"]=AN(0,0,math.sin(t*9)*-0.35) a.Neck=AN(0.03,0,0.08*g) return a end
 function M.Acenar(m) local v=vivos[m] if v then v.oi=v.t return true end end
 local function entra(m) local id=m:GetAttribute("NPCId") or m.Name if not P[id] or not m:FindFirstChild("Visual") then return end local j={} for _,d in m:GetDescendants() do if d:IsA("AnimationConstraint") or d:IsA("Motor6D") then j[d.Name]=d end end vivos[m]={id=id,t=math.random()*20,j=j,oi=-99,cab=CF(),raiz=m:WaitForChild("HumanoidRootPart")} end

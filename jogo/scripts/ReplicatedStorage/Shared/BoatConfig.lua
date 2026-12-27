@@ -21,7 +21,7 @@ B.Barco={} for i,b in B.Lista do b.n=i b.Tipo="Barco" B.Barco[b.Id]=b end
 B.Ilhas={
 	{Id="PortoMareBaixa",Nome="Porto Maré Baixa",Mar="MarDaVila",Proximo="IlhaCoralina",Barco="Boat_02_CoralBoat",Rota="RouteToCoralina",Bloqueio="Recifes perigosos",Missoes=3,Centro=V(0,0,0),Raio=330,Chegada=V(196,12,0),
 		Docas={V(268,0,128),V(282,0,104),V(300,0,-15)},DocasGrandes={V(378,0,-14),V(378,0,14)},DocaOlha=-math.pi/2},
-	{Id="IlhaCoralina",Nome="Ilha Coralina",Mar="RecifeSolar",Proximo="VilaDoBreu",Barco="Boat_Mist",Rota="RouteToBreu",Bloqueio="Neblina intensa",Missoes=4,Centro=V(1900,0,0),Raio=390,Chegada=V(1765,13,20),
+	{Id="IlhaCoralina",Nome="Ilha Coralina",Mar="RecifeSolar",Proximo="VilaDoBreu",Barco="Boat_Mist",Rota="RouteToBreu",Bloqueio="Neblina intensa",Missoes=4,Pesca=V(1584,8,20),Centro=V(1900,0,0),Raio=390,Chegada=V(1765,13,20),
 		Docas={V(1620,0,34),V(1604,0,6),V(1622,0,-16)},DocasGrandes={V(1540,0,-34),V(1538,0,-70)},DocaOlha=math.pi/2},
 	{Id="VilaDoBreu",Nome="Vila do Breu",Proximo="PortoCongelado",Barco="Boat_03_Icebreaker",Rota="RouteToGelo",Bloqueio="Gelo",Missoes=4,EmBreve=true},
 	{Id="PortoCongelado",Nome="Porto Congelado",Proximo="IlhaDaCinza",Barco="Boat_04_VolcanicVessel",Rota="RouteToCinza",Bloqueio="Águas quentes",Missoes=5,EmBreve=true},

@@ -21,7 +21,7 @@ O design completo está em [docs/DESIGN.md](docs/DESIGN.md). Onde ele diverge do
 
 ## Estado atual (27/12/2026)
 
-**Em desenvolvimento.** O caminho do **Porto Maré Baixa até a Ilha Coralina** já funciona no Studio, do tutorial à compra da Lancha Coral. Os outros mares estão só configurados.
+**Em desenvolvimento.** O caminho do **Porto Maré Baixa até a Ilha Coralina** já funciona no Studio, do tutorial até a última missão de Coralina. Os outros mares estão só configurados.
 
 | Sistema | Situação |
 |---|---|
@@ -37,7 +37,8 @@ O design completo está em [docs/DESIGN.md](docs/DESIGN.md). Onde ele diverge do
 | Lancha Coral, rota até Coralina e viagem rápida | Feito |
 | 6 barcos e 6 varas com modelo, efeitos e vitrine 3D próprios | Feito |
 | Marina Pessoal com a coleção de barcos | Feito |
-| Missões principais da Ilha Coralina e próximas ilhas | Só configurado |
+| 4 missões principais da Ilha Coralina, com conversas e guia | Feito |
+| Próximas ilhas (Vila do Breu em diante) | Só configurado |
 | Minimapa | Não começado |
 
 ## O que já foi feito
@@ -64,12 +65,25 @@ O design completo está em [docs/DESIGN.md](docs/DESIGN.md). Onde ele diverge do
 - **Tutorial:** pegar a vara com o Capitão Dário, pescar o primeiro peixe e vender ao Nilo. Continua de onde parou.
 - **Primeira pesca guiada:** ensina a lançar, fisgar, segurar e soltar, uma instrução por vez. O primeiro peixe é mais calmo e, se perder a fisgada, ele morde de novo.
 - **Objetivo sempre visível:** cartão na tela, seta na borda e um marcador com distância. Tocar no cartão mostra uma linha curta até o destino por alguns segundos.
-- **Personagens próprios:** os 5 NPCs do Porto têm modelo, textura e gestos feitos para o jogo.
-- **NPCs do Porto:** Capitão Dário (varas), Nilo (compra peixes), Velha Mara (missões), Luma (estaleiro) e Coral (iscas).
+- **Personagens próprios:** todos os 9 NPCs têm modelo, textura e gestos feitos para o jogo.
+- **NPCs do Porto:** Capitão Dário (varas), Nilo (compra peixes), Velha Mara (missões), Luma (estaleiro), Coral (iscas) e Tomé (museu e Fishdex).
 - **NPCs da Ilha Coralina:** Kai (compra peixes), Jonas (barcos) e Nalu (iscas).
-- **Missões:** 3 principais no Porto, 4 secundárias e 3 pedidos por dia. O servidor paga cada prêmio uma única vez.
+- **Missões:** 3 principais no Porto, 4 na Ilha Coralina, 4 secundárias e 3 pedidos por dia. O servidor paga cada prêmio uma única vez.
 
 ![NPCs do Porto Maré Baixa](docs/imagens/npcs.jpg)
+
+![Kai, Nalu, Seu Jonas e Tomé](docs/imagens/npcs-coralina.jpg)
+
+**Missões da Ilha Coralina**
+
+| Missão | Com quem | O que fazer |
+|---|---|---|
+| Boas-vindas do Recife | Kai | Pescar 5 peixes do Recife Solar e vender a ele |
+| Cores do Recife | Nalu | Registrar borboleta, papagaio e cavalo-marinho |
+| Noite no Recife | Kai | Pescar uma enguia-neon à noite |
+| O Gigante do Coral | Seu Jonas | Ir de barco à água funda e pescar o tubarão-de-coral |
+
+Com a missão aberta, o peixe pedido aparece mais, e a chance sobe a cada peixe diferente que vier. Vender a outro NPC não conta para o Kai. O NPC já coloca a isca certa no anzol.
 
 | Fisgada no tutorial | Luta no tutorial |
 |---|---|
@@ -133,8 +147,7 @@ Partes que já existem, mas estão incompletas:
 - [ ] Testar o salvamento com o DataStore real (ligar *Game Settings > Security > Enable Studio Access to API Services*).
 - [ ] Testar em celular de verdade: toque, leitura e desempenho.
 - [ ] Testar com vários jogadores ao mesmo tempo.
-- [ ] Criar as 4 missões principais da Ilha Coralina. Sem elas, a jornada para ali.
-- [ ] Dar visual próprio a Tomé, Kai, Seu Jonas e Nalu, como os 5 NPCs do Porto já têm.
+- [ ] Abrir a Vila do Breu, a próxima ilha. Hoje a jornada termina ao concluir a Ilha Coralina.
 - [ ] Fazer o tamanho do barco valer: hoje a capacidade não aumenta a Bolsa.
 - [ ] Mostrar no aquário os peixes marcados com "Exibir no aquário". Hoje só fica marcado.
 - [ ] Usar o XP de pescador. Ele já é salvo, mas não há níveis nem recompensas.
@@ -212,13 +225,14 @@ Nos scripts, `.server.lua` é Script, `.client.lua` é LocalScript e `.lua` é M
 
 ## Como remontar no Studio
 
-O jogo oficial é o lugar salvo no Roblox. **Este repositório é uma cópia exportada da versão 75 e não sincroniza sozinho.** A remontagem abaixo ainda não foi testada do zero.
+O jogo oficial é o lugar salvo no Roblox. **Este repositório é uma cópia exportada da versão 80 e não sincroniza sozinho.** A remontagem abaixo ainda não foi testada do zero.
 
 1. Abra um Baseplate vazio e apague a Baseplate.
 2. Insira os `.rbxm` de `jogo/instancias` (botão direito > *Insert from File*):
    - `Mapa_World` e `Workspace_outros` em **Workspace**;
    - `Assets` e `Remotes` em **ReplicatedStorage**;
    - `NPCs_PortoMareBaixa` em **Workspace > World > Islands > PortoMareBaixa**, no lugar da pasta `NPCs` que vem no mapa (ela é antiga); `VaraDoDario` vai em `Objetos`;
+   - `NPCs_IlhaCoralina_e_Tome`: a pasta `NPCs` vai em **IlhaCoralina** e `TomeColecionador` em **PortoMareBaixa > NPCs**, no lugar dos antigos;
    - `Barcos`: a pasta `Boats` vai em **ServerStorage > Assets** e `BoatPreview` em **ReplicatedStorage > Assets**;
    - `Varas` em **ReplicatedStorage > Assets > FishingGear**, no lugar da pasta `Rods` antiga;
    - `Mundo_Barcos_e_Vitrine`: `Boats` em **Workspace > World** e `MostruarioVaras` em **PortoMareBaixa**, no lugar das antigas;
