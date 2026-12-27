@@ -2,7 +2,7 @@
 local Players=game:GetService("Players") local Run=game:GetService("RunService") local RS=game:GetService("ReplicatedStorage") local GS=game:GetService("GuiService") local CS=game:GetService("CollectionService")
 local pl=Players.LocalPlayer local Sh=RS:WaitForChild("Shared") local C=require(Sh:WaitForChild("FishingConfig")) local T=require(Sh.Modules:WaitForChild("Trajectory")) local FS=require(Sh.Modules:WaitForChild("FightSim"))
 local E=require(script.Parent:WaitForChild("FishingInputController")) local U=require(script.Parent:WaitForChild("FishingUIController")) local X=require(script.Parent:WaitForChild("FishingVFXController")) local K=require(script.Parent:WaitForChild("FishingCameraController")) local AT=require(script.Parent:WaitForChild("FishingActors")) local PR=require(script.Parent:WaitForChild("FishingPresentation")) local MS=require(script.Parent:WaitForChild("FishingMythicScene"))
-local R=RS:WaitForChild("Remotes") local V=Vector3.new
+local EN=require(script.Parent:WaitForChild("FishingIntroController")) local R=RS:WaitForChild("Remotes") local V=Vector3.new
 local est,tok,seq="Idle",0,0 local sim,luta,hold=nil,nil,false local mira=nil local res=nil
 local PRENDE={Aiming=true,Casting=true,WaterImpact=true,WaitingForBite=true,Nibble=true,Hooked=true,Fighting=true,Caught=true,Escaped=true,InvalidCast=true,ReelingBack=true}
 local function ator() return AT.Eu() end
@@ -68,8 +68,9 @@ R.FishingEvent.OnClientEvent:Connect(function(tipo,k,d)
 	if tipo=="Reel" then tok=k return end
 	if k~=tok then return end local a=ator() if not a or not a.hook then return end local p=a.hook.pos
 	if tipo=="Nibble" then muda("Nibble") X.Anel(p,3.2,0.8,2) X.Bolhas(p,5) X.Som("Beliscada",{pos=p,vol=1.4}) E.Vibrar("UIClick") K.FOV(59) task.delay(0.24,function() if est=="Nibble" then a.hook:Beliscar(0.4) X.Som("Beliscada",{pos=p,vol=0.8,tom=1.2}) end end) task.delay(0.6,function() if est=="Nibble" then muda("WaitingForBite") end end)
+	elseif tipo=="Quase" then U.LutaFim() a.hook:Pousar(p) muda("WaitingForBite") U.Aviso(EN.Txt.Quase,C.Img.Peixe,Color3.fromRGB(255,210,100),1.5)
 	elseif tipo=="Hooked" then
-		muda("Hooked",{lado=d.lado}) X.Splash(p,1.7+d.forca*0.5,24) X.Bolhas(p,14) X.Som("Fisgou",{vol=1.2,tom=0.8}) X.Som("SplashG",{pos=p,vol=0.8,tom=1.35}) X.Som("Corrida",{vol=1.3}) X.Notas({12,24},0.05,0.5) K.Tremer(0.42+d.forca*0.12) K.Soco(-7) K.FOV(58) E.Vibrar("GameplayCollision") U.Fisgou(d.janela)
+		muda("Hooked",{lado=d.lado}) X.Splash(p,1.7+d.forca*0.5,24) X.Bolhas(p,14) X.Som("Fisgou",{vol=1.2,tom=0.8}) X.Som("SplashG",{pos=p,vol=0.8,tom=1.35}) X.Som("Corrida",{vol=1.3}) X.Notas({12,24},0.05,0.5) K.Tremer(0.42+d.forca*0.12) K.Soco(-7) K.FOV(58) E.Vibrar("GameplayCollision") U.Fisgou(d.janela,d.ensino) if d.ensino then EN.Mordeu(a.hook) end
 	end
 end)
 R.StartFishingFight.OnClientEvent:Connect(function(d)
@@ -84,7 +85,7 @@ end)
 R.FishingOutcome.OnClientEvent:Connect(function(o)
 	if o.token~=tok then return end sim=nil luta=nil hold=false U.LutaFim() K.FOV(70) local a=ator() if not a then return end local p=a.hook and a.hook.pos or a.rig.hrp.Position
 	if o.tipo~="Capturado" then
-		muda("Escaped",{tipo=o.tipo}) X.Splash(p,1.8,22) X.Som("SplashG",{pos=p,vol=0.8,tom=1.2}) if o.tipo=="Arrebentou" then X.Som("Rompe",{vol=1.2}) K.Tremer(0.6) K.Soco(5) E.Vibrar("GameplayCollision") else X.Som("Bolhas",{vol=1.4}) end X.Notas({7,3},0.12,0.3) U.Falha(o) volta(1.35)
+		muda("Escaped",{tipo=o.tipo}) X.Splash(p,1.8,22) X.Som("SplashG",{pos=p,vol=0.8,tom=1.2}) if o.tipo=="Arrebentou" then X.Som("Rompe",{vol=1.2}) K.Tremer(0.6) K.Soco(5) E.Vibrar("GameplayCollision") else X.Som("Bolhas",{vol=1.4}) end X.Notas({7,3},0.12,0.3) U.Falha(o,EN.Ativo() and EN.Txt[o.tipo] or nil) volta(1.35)
 	else muda("Caught") local k=tok local function rodar(a,o,fim) if o.nivel>=6 then MS.Rodar(a,o,function(m) R.FishingInput:FireServer("Palco",k,m) end,fim) else PR.Rodar(a,o,fim) end end
 		local ok,err=xpcall(rodar,debug.traceback,a,o,function() R.FishingInput:FireServer("Done",k) pl:SetAttribute("PescaFim",os.clock()) muda(equipado() and "Equipped" or "Idle") end) if not ok then warn("[Pesca] cena:",err) K.Sair(0.2) U.Barras(false) U.CartaoFim() R.FishingInput:FireServer("Done",k) muda("Equipped") end end
 end)
@@ -106,7 +107,7 @@ end)
 E.Soltou:Connect(function()
 	U.Botao(false)
 	if est=="Aiming" then lancar()
-	elseif est=="WaitingForBite" and segura>0 then if os.clock()-segura<0.45 then U.Aviso("Segure para recolher a linha",C.Img.Carretilha,nil,1) end
+	elseif est=="WaitingForBite" and segura>0 then if os.clock()-segura<0.45 and not EN.Ativo() then U.Aviso("Segure para recolher a linha",C.Img.Carretilha,nil,1) end
 	elseif est=="Fighting" and sim then hold=false sim.hold=false R.FishingInput:FireServer("Hold",tok,false) end segura=0
 end)
 
@@ -136,8 +137,9 @@ Run:BindToRenderStep("PescaCliente",Enum.RenderPriority.Camera.Value+2,function(
 	vol("Corrida",0,1,dt) vol("Mar",aguaPerto and (est=="WaitingForBite" or est=="Nibble") and 1.5 or (aguaPerto and 0.8 or 0),est=="Nibble" and 0.85 or 1,dt)
 	-- espera viva
 	if est=="WaitingForBite" and h then K.FOV(63) if math.random()<dt*0.7 then X.Anel(h.pos,2.2,1.3,1) end if math.random()<dt*0.4 then X.Bolhas(h.pos+V(math.random()*3-1.5,0,math.random()*3-1.5),4) end
-		if segura>0 and os.clock()-segura>0.45 then segura=0 R.FishingInput:FireServer("Cancel",tok) muda("ReelingBack") volta(0.65) end end
+		if segura>0 and os.clock()-segura>0.45 and not EN.Ativo() then segura=0 R.FishingInput:FireServer("Cancel",tok) muda("ReelingBack") volta(0.65) end end
 	U.Lancar(not pl:GetAttribute("JanelaAberta") and (((est=="Equipped" or (est=="Aiming" and mira)) and aguaPerto and "lancar") or (est=="Idle" and aguaPerto and pl:FindFirstChild("Backpack") and pl.Backpack:FindFirstChildWhichIsA("Tool") and "pegar") or nil) or nil)
+	EN.Passo(dt,est,sim,hold,aguaPerto)
 end)
 -- piloto de teste (só no Studio): player:SetAttribute("Robo","bom" | "arrebenta" | "foge") pesca sozinho
 if Run:IsStudio() then task.spawn(function() local ap=false local function b(x) if x~=ap then ap=x E.Simular(x) end end local desde,ant=0,""

@@ -43,6 +43,7 @@ function H.Aviso(a) if #fila>8 then return end fila[#fila+1]=a task.spawn(passa)
 local dados={}
 E.Pescou:Connect(function(x) bolsaNova+=1 selos() dados[x.UniqueId]=x end)
 RS.Remotes.FishingOutcome.OnClientEvent:Connect(function(o) if o.tipo~="Capturado" or not o.uid then return end local x=dados[o.uid] or E.Fish[o.uid] table.clear(dados)
+	if pl:GetAttribute("Tutorial")~="Completed" then return end -- no tutorial só uma mensagem por vez
 	local cor=K.Cor(o.raridade) H.Aviso({id=o.id,cat=o.categoria,cor=cor,titulo="ADICIONADO AO INVENTÁRIO",nome=o.nome..(o.categoria~="Normal" and " — "..o.categoria or ""),extra=K.kg(o.kg)..(o.protegido and "  ·  protegido automaticamente" or "  ·  vale "..K.num(o.valor).." moedas")})
 	if o.novo then dexNova=true selos() H.Aviso({id=o.id,cat=o.categoria,titulo="NOVA ESPÉCIE DESCOBERTA!",nome=o.nome,extra="Veja os detalhes no Fishdex.",notas={12,16,19,24},dur=2.8})
 	elseif o.recPeso or o.recTamanho then H.Aviso({id=o.id,cat=o.categoria,titulo="NOVO RECORDE PESSOAL!",nome=(o.recPeso and "Mais pesado: " or "Maior: ")..o.nome,extra=o.recPeso and K.kg(o.kg) or K.m(o.metros),notas={16,19,24},dur=2.6}) end end)

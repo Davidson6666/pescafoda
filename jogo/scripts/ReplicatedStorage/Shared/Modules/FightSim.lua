@@ -23,7 +23,7 @@ function S:passo()
 	self.trocaLado-=dt if self.trocaLado<=0 then self.trocaLado=self.r:NextNumber(0.6,1.4)/p.DirectionChangeRate self.alvoLado=self.r:NextNumber(-1,1) end
 	self.lado+=(self.alvoLado-self.lado)*math.min(1,dt*(self.puxando and 3.2 or 1.4))
 	local px=self.puxando and self.forca*kF or 0
-	local alvo=self.hold and C.Sobe*(0.85+px*0.75) or -C.Desce*(1-math.min(px*0.42,0.75))
+	local alvo=self.hold and C.Sobe*(p.KSobe or 1)*(0.85+px*0.75) or -C.Desce*(p.KDesce or 1)*(1-math.min(px*0.42,0.75))
 	self.vel+=(alvo-self.vel)*math.min(1,dt*p.Resposta)
 	self.tensao=math.clamp(self.tensao+self.vel*dt,0,100)
 	local z=self:Zona() local g=100/self.dur
@@ -33,8 +33,8 @@ function S:passo()
 	self.alto=self.tensao>=99.5 and self.alto+dt or math.max(0,self.alto-dt*2)
 	self.baixo=self.tensao<=C.LimiteFuga and self.baixo+dt or math.max(0,self.baixo-dt*2)
 	if self.prog>=100 then self.prog=100 self.fim="Capturado"
-	elseif self.alto>=C.Arrebenta then self.fim="Arrebentou"
-	elseif self.baixo>=C.Fuga or self.t>=C.TempoMax then self.fim="Escapou" end
+	elseif self.alto>=(p.Arrebenta or C.Arrebenta) then self.fim="Arrebentou"
+	elseif self.baixo>=(p.Fuga or C.Fuga) or self.t>=C.TempoMax then self.fim="Escapou" end
 end
 function S:Step(dt) self.ac+=math.min(dt,0.25) while self.ac>=C.Passo and not self.fim do self.ac-=C.Passo self:passo() end end
 return S

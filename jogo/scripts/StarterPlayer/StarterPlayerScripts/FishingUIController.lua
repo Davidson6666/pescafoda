@@ -25,15 +25,15 @@ local function mai(s) s=s:upper() for a,b in AC do s=s:gsub(a,b) end return s en
 function U.Lancar(modo) -- nil esconde; "pegar", "lancar"
 	cp.Visible=modo~=nil if not modo then return end
 	cp.Botao.Visible=E.Toque cp.Botao.Texto.Text=modo=="pegar" and "PEGAR" or "LANÇAR"
-	cp.Dica.Visible=not E.Toque or modo=="recolher"
+	cp.Dica.Visible=(not E.Toque or modo=="recolher") and not ((U.Ensino or pl:GetAttribute("Tutorial")=="SellFirstFish") and modo=="lancar")
 	local t=E.Controle and "R2" or "clique"
 	cp.Dica.Texto.Text=modo=="pegar" and (E.Controle and "Pegue a vara para pescar" or "Aperte 1 para pegar a vara") or ("Segure o "..t.." para mirar")
 end
 function U.Forca(x) cp.Forca.Visible=x~=nil if x then cp.Forca.Cheio.Size=UDim2.fromScale(math.max(0.08,x),1) end end
 function U.Botao(ap) local b=tm.Visible and tm.Recolher or cp.Botao tw(b.Escala,0.09,{Scale=SB*(ap and 0.9 or 1)}) end
 -- fisgou
-function U.Fisgou(jan)
-	local k=versao("f") ha.Visible=true local c=ha.Centro c.Comando.Visible=true c.Tempo.Visible=true local t=c.Titulo c.Escala.Scale=S t.Pulo.Scale=2.1 t.TextTransparency=0.4 t.UIStroke.Transparency=0.6 t.Rotation=-4
+function U.Fisgou(jan,ensino)
+	local k=versao("f") ha.Visible=true local c=ha.Centro c.Comando.Visible=not ensino c.Tempo.Visible=true local t=c.Titulo c.Escala.Scale=S t.Pulo.Scale=2.1 t.TextTransparency=0.4 t.UIStroke.Transparency=0.6 t.Rotation=-4
 	tw(t.Pulo,0.16,{Scale=1},QO) tw(t,0.12,{TextTransparency=0,Rotation=0}) tw(t.UIStroke,0.12,{Transparency=0.25})
 	c.Brilho.ImageTransparency=0.1 tw(c.Brilho,0.5,{ImageTransparency=0.6}) c.Raios.ImageTransparency=0.25 c.Raios.Rotation=0 tw(c.Raios,1.1,{ImageTransparency=1,Rotation=50})
 	c.Comando.Texto.Text=E.Toque and "SEGURE PARA RECOLHER" or (E.Controle and "SEGURE R2 PARA RECOLHER" or "SEGURE PARA RECOLHER") c.Comando.Size=UDim2.fromOffset(330,46)
@@ -50,6 +50,7 @@ function U.Luta(modelo,larg,centro)
 	vp:ClearAllChildren() local src=RS.Assets.Fish:FindFirstChild(modelo,true)
 	if src then local w=Instance.new("WorldModel") w.Parent=vp local m=src:Clone() for _,d in m:GetDescendants() do if d:IsA("MeshPart") then d.TextureID="" d.Color=Color3.fromRGB(28,66,96) d.Material=Enum.Material.SmoothPlastic end end m:PivotTo(CFrame.new()) m.Parent=w
 		local cf,e=m:GetBoundingBox() local c=Instance.new("Camera") c.FieldOfView=30 local L=math.max(e.Y,e.Z) c.CFrame=CFrame.lookAt(cf.Position+Vector3.new(1,0.28,-0.35).Unit*L*2.15,cf.Position) c.Parent=vp vp.CurrentCamera=c end
+	local b=p.Barra b.Perigo.Size=UDim2.fromScale(1-(centro+larg/2)/100,1) b.Frouxa.Size=UDim2.fromScale((centro-larg/2)/100,1)
 	local z=p.Barra.Zona z.Position=UDim2.fromScale(centro/100,0.5) z.Size=UDim2.fromScale(larg/100,1)
 end
 local EST={alta={"TENSÃO ALTA! SOLTE",CORAL,C.Img.Rompe},baixa={"LINHA FROUXA! SEGURE",AZUL,C.Img.Foge},puxa={"ELE ESTÁ PUXANDO!",GOLD,C.Img.Peixe},segura={"BOA! CONTINUE ASSIM",TEAL,C.Img.Seguro}}
@@ -75,10 +76,10 @@ function U.Aviso(txt,icone,cor,dur)
 	task.delay(dur or 1.3,function() if vers.t==k then tw(t.Escala,0.14,{Scale=0.01},QO,BI).Completed:Wait() if vers.t==k then t.Visible=false end end end)
 end
 function U.Global(d) local k=versao("g") local a=G.Aviso a.Visible=true a.Texto.Text=string.format(d.global and "NOVO RECORDE GLOBAL! %s: %s de %s kg" or "%s pescou %s de %s kg!",d.quem,d.nome,num(d.kg,1)) a.Texto.TextColor3=P.Cores[d.raridade] or GOLD a.UIStroke.Color=P.Cores[d.raridade] or GOLD pop(a,0.8) task.delay(4.5,function() if vers.g==k then a.Visible=false end end) end
-function U.Falha(o)
-	local k=versao("x") local r=o.tipo=="Arrebentou" local c=fa.Cartao fa.Visible=true c.Titulo.Text=r and "A linha arrebentou!" or "O peixe escapou!" c.Dica.Text=r and ((o.forca or 0)<45 and "Uma vara mais forte aguenta mais tensão" or "Solte quando a barra ficar vermelha") or "Não deixe a linha ficar frouxa"
+function U.Falha(o,txt)
+	local k=versao("x") local r=o.tipo=="Arrebentou" local c=fa.Cartao fa.Visible=true c.Titulo.Text=r and "A linha arrebentou!" or "O peixe escapou!" c.Size=UDim2.fromOffset(txt and 520 or 440,txt and 124 or 104) c.Dica.Size=UDim2.new(1,-120,0,txt and 40 or 20) c.Dica.TextWrapped=txt~=nil c.XP.Visible=txt==nil if txt then c.Titulo.Text="Quase lá! Tente de novo" end c.Dica.Text=txt or r and ((o.forca or 0)<45 and "Uma vara mais forte aguenta mais tensão" or "Solte quando a barra ficar vermelha") or "Não deixe a linha ficar frouxa"
 	c.XP.Text="+"..o.xp.." XP pela tentativa" c.Icone.Image=r and C.Img.Rompe or C.Img.Foge c.Icone.ImageColor3=r and CORAL or AZUL c.Borda.Color=r and CORAL or AZUL c.Icone.Rotation=r and -30 or 0 tw(c.Icone,0.5,{Rotation=0},Enum.EasingStyle.Elastic) c.Position=UDim2.fromScale(0.5,0.26) pop(c,0.6,0.25)
-	task.delay(2.1,function() if vers.x==k then tw(c.Escala,0.16,{Scale=0.01},QO,BI).Completed:Wait() if vers.x==k then fa.Visible=false end end end)
+	task.delay(txt and 4 or 2.1,function() if vers.x==k then tw(c.Escala,0.16,{Scale=0.01},QO,BI).Completed:Wait() if vers.x==k then fa.Visible=false end end end)
 end
 function U.Clarao(a,dur,cor) if C.Clarao<=0 then return end local f=G.Clarao f.BackgroundColor3=cor or Color3.new(1,1,1) f.BackgroundTransparency=1-a*C.Clarao tw(f,dur or 0.3,{BackgroundTransparency=1}) end
 -- durante a cena de captura some com chat, lista de jogadores, mochila e nomes; volta tudo no fim

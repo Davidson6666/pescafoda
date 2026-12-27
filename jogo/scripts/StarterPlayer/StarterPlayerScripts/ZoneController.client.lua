@@ -25,7 +25,7 @@ while true do
 	if best and best.n~=atual then
 		atual=best.n pl:SetAttribute("Zona",best.n) pl:SetAttribute("TipoZona",best.t) pl:SetAttribute("Mar",best.m)
 		pl:SetAttribute("Desc_"..best.n:gsub("[^%w]",""),true)
-		mostra(best)
+		local tu=pl:GetAttribute("Tutorial") if tu==nil or tu=="Completed" then mostra(best) end -- no tutorial o nome da região não disputa a tela
 	end
 	task.wait(0.25)
 end

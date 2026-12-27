@@ -2,7 +2,7 @@
 local Players=game:GetService("Players") local Run=game:GetService("RunService") local RS=game:GetService("ReplicatedStorage")
 local C=require(RS.Shared.FishingConfig) local FS=require(RS.Shared.Modules.FightSim) local P=require(RS.Shared.RarityPresentationConfig) local D=require(RS.Shared.FishDatabase)
 local A=require(script.Parent.AntiExploitFishingService) local CV=require(script.Parent.CastValidator) local Roll=require(script.Parent.FishRollService) local Rew=require(script.Parent.RewardService)
-local TU=require(script.Parent.TutorialService) local EQ=require(script.Parent.EquipmentService) local R=RS.Remotes local STUDIO=Run:IsStudio()
+local TU=require(script.Parent.TutorialService) local EQ=require(script.Parent.EquipmentService) local TC=require(RS.Shared.TutorialConfig).Pesca local R=RS.Remotes local STUDIO=Run:IsStudio()
 local ses={} local rng=Random.new()
 local TRAVA={Casting=true,ProjectileFlight=true,InvalidCast=true,WaterImpact=true,WaitingForBite=true,Nibble=true,Hooked=true,Fighting=true,Caught=true,Escaped=true,ReelingBack=true}
 
@@ -24,7 +24,7 @@ local function cancela(pl,s,motivo)
 end
 local function falha(pl,s,motivo)
 	local tok=s.token local xp=C.XPConsolo[motivo] or 0 local f=s.peixe s.sim=nil s.peixe=nil
-	estado(pl,s,"Escaped") Rew.Consolo(pl,xp)
+	estado(pl,s,"Escaped") if s.ensino then TU.Passo(pl,"FishingIntro_Cast") end Rew.Consolo(pl,xp)
 	R.FishingOutcome:FireClient(pl,{token=tok,tipo=motivo,xp=xp,forca=s.forca})
 	task.delay(1.15,function() if vivo(pl,s,tok) then esfria(pl,s,C.Lance.Cooldown) end end)
 end
@@ -45,6 +45,15 @@ local function captura(pl,s)
 	task.delay(P.Tier[nivel].Limite or P.Tier[nivel].Travado+8,function() if vivo(pl,s,tok) and s.estado=="Caught" then esfria(pl,s,C.Lance.Cooldown) end end)
 end
 local function mordida(pl,s,tok)
+	if s.ensino then -- primeiro peixe: sempre igual e sem pressa. Perdeu a fisgada, ele morde de novo
+		for _=1,TC.Tentativas do
+			for i=1,TC.Beliscadas do estado(pl,s,"Nibble") R.FishingEvent:FireClient(pl,"Nibble",tok,{n=i}) task.wait(TC.Intervalo) if not vivo(pl,s,tok) then return end end
+			estado(pl,s,"WaitingForBite") task.wait(TC.Antes) if not vivo(pl,s,tok) then return end
+			estado(pl,s,"Hooked") s.fisgou=os.clock() R.FishingEvent:FireClient(pl,"Hooked",tok,{janela=TC.Apresentacao+TC.Janela,forca=0.4,lado=0,nivel=1,ensino=true})
+			task.wait(TC.Apresentacao+TC.Janela+math.min(pl:GetNetworkPing()*2,C.Fisgada.FolgaPing)+0.1) if not vivo(pl,s,tok) or s.estado~="Hooked" then return end
+			estado(pl,s,"WaitingForBite") R.FishingEvent:FireClient(pl,"Quase",tok,{}) task.wait(1.6) if not vivo(pl,s,tok) then return end
+		end falha(pl,s,"Escapou") return
+	end
 	local f=s.peixe local p=f.especie.Luta
 	for i=1,rng:NextInteger(C.Espera.Beliscadas[1],C.Espera.Beliscadas[2]) do
 		estado(pl,s,"Nibble") R.FishingEvent:FireClient(pl,"Nibble",tok,{n=i}) task.wait(rng:NextNumber(0.55,0.95)) if not vivo(pl,s,tok) then return end
@@ -62,7 +71,7 @@ R.RequestCast.OnServerEvent:Connect(function(pl,dir,forca,pos)
 	if s.estado~="Idle" and s.estado~="Equipped" then R.CastResult:FireClient(pl,{negado=true}) return end
 	if Rew.Cheia(pl) then R.CastResult:FireClient(pl,{negado=true,motivo="cheia"}) livre(pl,s) return end
 	local v=CV.Validar(pl,dir,forca,pos) if not v then R.CastResult:FireClient(pl,{negado=true}) livre(pl,s) return end
-	s.mar=v.zona and v.zona:GetAttribute("Mar")
+	s.ensino=not s.teste and TU.EmPesca(pl) s.mar=v.zona and v.zona:GetAttribute("Mar")
 	s.token+=1 local tok=s.token s.ponto=v.ponto s.forca=v.vara:GetAttribute("Forca") or 0 s.hold=false
 	local ch=pl.Character ch:SetAttribute("PescaPonto",v.ponto) ch:SetAttribute("PescaOrigem",v.o) ch:SetAttribute("PescaVel",v.v) ch:SetAttribute("PescaTensao",0)
 	estado(pl,s,"Casting")
@@ -74,7 +83,7 @@ R.RequestCast.OnServerEvent:Connect(function(pl,dir,forca,pos)
 		estado(pl,s,"ReelingBack") task.wait(0.55) if vivo(pl,s,tok) then esfria(pl,s,C.Lance.CooldownInvalido) end return
 	end
 	estado(pl,s,"WaterImpact") task.wait(0.5) if not vivo(pl,s,tok) then return end
-	estado(pl,s,"WaitingForBite")
+	estado(pl,s,"WaitingForBite") if s.ensino then TU.Passo(pl,"FishingIntro_Hook") end
 	local forc=s.teste or TU.Forcado(pl)
 	local sorte=not forc and Rew.Sorte(pl) or nil
 	s.peixe=Roll.Sortear({sorte=sorte,barco=embarcado(ch),mar=v.zona:GetAttribute("Mar"),tipo=v.zona:GetAttribute("Tipo"),prof=v.prof,forca=s.forca,isca=ch:GetAttribute("Isca")},forc) if sorte then Rew.GuardaSorte(pl,sorte.n) end
@@ -91,7 +100,7 @@ R.FishingInput.OnServerEvent:Connect(function(pl,tipo,tok,x)
 	elseif tipo=="Hook" and s.estado=="Hooked" then
 		local reac=os.clock()-s.fisgou-pl:GetNetworkPing()*2 local perf=reac<=C.Fisgada.Perfeita+0.06
 		local f=s.peixe local p=f.especie.Luta local sem=rng:NextInteger(1,2^30)
-		local o={semente=sem,forca=s.forca,tamanho=f.razao,bonus=perf and C.Fisgada.BonusPerfeita or C.Fisgada.Bonus}
+		local o={semente=sem,forca=s.forca,tamanho=f.razao,bonus=perf and C.Fisgada.BonusPerfeita or C.Fisgada.Bonus} if s.ensino then p=TC.Luta o.tamanho=1 perf=false TU.Passo(pl,"FishingIntro_Fight") end
 		s.sim=FS.new(p,o) s.hold=true s.sim.hold=true s.env=0 estado(pl,s,"Fighting")
 		pl.Character:SetAttribute("PescaTier",p.PresentationTier)
 		-- a espécie vai só como silhueta: nome, peso e raridade ficam no servidor até a captura

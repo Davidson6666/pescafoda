@@ -19,7 +19,7 @@ mouse.Pressed:Connect(function()
 	local p=UIS:GetMouseLocation() local ins=game:GetService("GuiService"):GetGuiInset() for _,g in pl.PlayerGui:GetGuiObjectsAtPosition(p.X-ins.X,p.Y-ins.Y) do if g:IsA("GuiButton") and g.Visible and g~=gui.CapturePresentation.Toque then return end end
 	em() end) mouse.Released:Connect(fora)
 E.Simular=function(b) if b then em() else fora() end end -- usado pelo piloto de teste
-local function pref() local t=UIS.PreferredInput E.Toque=t==Enum.PreferredInput.Touch E.Controle=t==Enum.PreferredInput.Gamepad end
+local function pref() local t=UIS.PreferredInput E.Toque=t==Enum.PreferredInput.Touch E.Controle=t==Enum.PreferredInput.Gamepad if game:GetService("RunService"):IsStudio() and workspace:GetAttribute("ToqueTeste") then E.Toque=true E.Controle=false end end -- ToqueTeste: ver os botões de celular no Studio
 pref() UIS:GetPropertyChangedSignal("PreferredInput"):Connect(pref) UIS.WindowFocusReleased:Connect(fora)
 -- vibração do celular ou do controle
 local hap={} function E.Vibrar(tipo) pcall(function() local h=hap[tipo] if not h then h=Instance.new("HapticEffect") h.Type=Enum.HapticEffectType[tipo] h.Parent=workspace hap[tipo]=h end h:Play() end) end

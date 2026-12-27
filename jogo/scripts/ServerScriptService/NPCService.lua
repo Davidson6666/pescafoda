@@ -9,6 +9,7 @@ for id,c in N.NPC do
 	m:SetAttribute("NPCId",id) m:SetAttribute("DisplayName",c.DisplayName) m:SetAttribute("Subtitle",c.Subtitle) m:SetAttribute("Role",c.Servico) m:SetAttribute("InteractionRange",N.Distancia) m:SetAttribute("MapIcon",c.Icone)
 	local h=m:WaitForChild("HumanoidRootPart") local p=h:FindFirstChild("Conversa") or Instance.new("ProximityPrompt") p.Name="Conversa" p.ActionText=c.Acao p.ObjectText=c.DisplayName p.Style=Enum.ProximityPromptStyle.Custom p.KeyboardKeyCode=Enum.KeyCode.E p.GamepadKeyCode=Enum.KeyCode.ButtonX p.HoldDuration=0 p.RequiresLineOfSight=false p.MaxActivationDistance=N.Distancia p.Exclusivity=Enum.ProximityPromptExclusivity.OneGlobally p.Parent=h
 	CS:AddTag(m,"NPC") if c.Servico=="Peixes" then CS:AddTag(m,"VendedorDePeixes") end
+	if m:FindFirstChild("Visual") then continue end -- os do porto têm movimento próprio (NPCVida, no cliente)
 	task.spawn(function() local hum=m:FindFirstChildOfClass("Humanoid") local an=hum and hum:FindFirstChildOfClass("Animator") if not an then return end local a=Instance.new("Animation") a.AnimationId=ANIM[c.Idle] or ANIM.Calmo local ok,t=pcall(function() return an:LoadAnimation(a) end) if ok then t.Looped=true t.Priority=Enum.AnimationPriority.Idle t:Play(0.2,1,0.9+math.random()*0.2) end end)
 end
 local function pos(pl) local r=pl.Character and pl.Character:FindFirstChild("HumanoidRootPart") return r and r.Position end

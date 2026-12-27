@@ -6,7 +6,7 @@ H.LigaMais(QU,JO) QU.Mostrar=NAV.Mostrar JO.Mostrar=NAV.Mostrar JO.IrPara=NAV.Ir
 local QC,BC,NC,TC=require(RS0.Shared.QuestConfig),require(RS0.Shared.BoatConfig),require(RS0.Shared.NPCConfig),require(RS0.Shared.TutorialConfig) local U=require(P.FishingUIController)
 -- mudanças de etapa do tutorial
 RS0.Remotes.TutorialStateUpdated.OnClientEvent:Connect(function(e,x) S.Tutorial=e if x and x.retomou then return end
-	if e=="SellFirstFish" then H.Aviso({titulo="VOCÊ PESCOU SEU PRIMEIRO PEIXE!",nome="Agora leve-o ao mercado.",extra="Siga a seta até o Nilo.",folha=1,icone=8,notas={12,16,19,24},dur=3})
+	if e=="SellFirstFish" then H.Aviso({titulo="MUITO BEM!",nome="Você pescou seu primeiro peixe.",extra="Agora venda-o no Mercado de Peixes.",folha=1,icone=8,notas={12,16,19,24},dur=3})
 	elseif e=="Completed" then T.Festa({titulo="TUTORIAL CONCLUÍDO!",linhas={{1,0,"Pescar"},{1,7,"Guardar espécies no Fishdex"},{1,8,"Vender peixes para ganhar moedas"}},extra=x and x.premio and x.premio>0 and "\nAgora você já sabe tudo isso! Presente: + "..x.premio.." moedas" or "",botao="CONTINUAR AVENTURA",notas={12,16,19,24,28,31},fim=function() H.Aviso({titulo="NOVA MISSÃO",nome="Primeira Maré",extra="Pesque 3 peixes no Mar da Vila.",folha=2,icone=0,dur=3.2}) end}) end end)
 S.Aviso:Connect(function(q,d) if q=="pronta" then local m=QC.Todas[d] H.Aviso({vale=function() return not S.Feita(m) end,titulo="MISSÃO CUMPRIDA!",nome=m.Nome,extra=m.NPC and "Receba o prêmio com "..NC.NPC[m.NPC].DisplayName.."." or "Abra Missões para receber.",folha=m.Folha,icone=m.Icone,notas={12,16,19,24},dur=3})
 	else H.Aviso({titulo="PEÇA ENCONTRADA!",nome=d.n.." de "..d.alvo,extra=d.n>=d.alvo and "Leve tudo para a Luma!" or "Continue procurando.",folha=2,icone=2,dur=2}) end end)

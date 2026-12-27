@@ -3,7 +3,7 @@
 local Players=game:GetService("Players") local Run=game:GetService("RunService") local RS=game:GetService("ReplicatedStorage")
 local Rig=require(RS:WaitForChild("Shared"):WaitForChild("Modules"):WaitForChild("FisherRig")) local HV=require(script.Parent:WaitForChild("FishingHookView")) local X=require(script.Parent.FishingVFXController)
 local C=require(RS.Shared.FishingConfig) local D=require(RS.Shared.FishDatabase) local FA=require(RS.Shared.Modules.FishAnimator) local PM=require(RS.Shared.Modules:WaitForChild("PeixeModelo"))
-local M={lista={}} local eu=Players.LocalPlayer
+local M={lista={},Lento=1} local eu=Players.LocalPlayer
 local Act={} Act.__index=Act
 local function vara(ch) local t=ch:FindFirstChildWhichIsA("Tool") return t and t:GetAttribute("Vara") end
 function Act:Estado(e,d)
@@ -48,10 +48,10 @@ Run.PreSimulation:Connect(function(dt)
 	local c=workspace.CurrentCamera.CFrame.Position
 	for ch,a in M.lista do if a.hook then
 		if a.refaz then a.refaz-=dt if a.refaz<=0 then a.refaz=nil a.rig:Juntas() end end
-		if a.pl==eu or (a.rig.hrp.Position-c).Magnitude<180 then a.rig:PreSim(dt) end end end
+		if a.pl==eu or (a.rig.hrp.Position-c).Magnitude<180 then a.rig:PreSim(a.pl==eu and dt*M.Lento or dt) end end end
 end)
-Run:BindToRenderStep("PescaAtores",Enum.RenderPriority.Camera.Value+8,function(dt)
-	for ch,a in M.lista do local h,r=a.hook,a.rig if h and r.hrp.Parent then
+Run:BindToRenderStep("PescaAtores",Enum.RenderPriority.Camera.Value+8,function(dt0)
+	for ch,a in M.lista do local dt=a.pl==eu and dt0*M.Lento or dt0 local h,r=a.hook,a.rig if h and r.hrp.Parent then
 		if a.pl~=eu then r.tensao=(ch:GetAttribute("PescaTensao") or 0)/100 r.hold=ch:GetAttribute("PescaHold")==true and a.estado=="Fighting" r.puxando=ch:GetAttribute("PescaPuxa")==true and a.estado=="Fighting" r.lado=ch:GetAttribute("PescaLado") or 0 h.prog=ch:GetAttribute("PescaProg") or 0 h.ladoAlvo=r.lado h.pux=r.puxando end
 		local lut=a.estado=="Fighting" h.tensao=(lut or a.estado=="Hooked") and r.tensao or 0 h.centro=r.hrp.Position
 		local tip=r:Tip() if not tip then continue end

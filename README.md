@@ -19,7 +19,7 @@ O que o jogo precisa entregar:
 
 O design completo está em [docs/DESIGN.md](docs/DESIGN.md). Onde ele diverge do jogo (fórmula de preço, números do minijogo, categoria Mítico), vale o que está no código.
 
-## Estado atual (26/12/2026)
+## Estado atual (27/12/2026)
 
 **Em desenvolvimento.** O caminho do **Porto Maré Baixa até a Ilha Coralina** já funciona no Studio, do tutorial à compra da Lancha Coral. Os outros mares estão só configurados.
 
@@ -31,7 +31,7 @@ O design completo está em [docs/DESIGN.md](docs/DESIGN.md). Onde ele diverge do
 | Cena de captura mítica | Feito |
 | Bolsa, Fishdex e Mercado | Feito |
 | Salvamento de progresso | Código pronto, falta testar com o DataStore real |
-| Tutorial em 3 etapas, com seta e marcador até o objetivo | Feito |
+| Tutorial em 3 etapas, com a primeira pesca ensinada passo a passo | Feito |
 | NPCs e lojas (varas, iscas, peixes, estaleiro) | Feito |
 | Missões principais do Porto, secundárias e diárias | Feito |
 | Lancha Coral, rota até Coralina e viagem rápida | Feito |
@@ -60,10 +60,18 @@ O design completo está em [docs/DESIGN.md](docs/DESIGN.md). Onde ele diverge do
 
 ### Tutorial, NPCs e missões
 - **Tutorial:** pegar a vara com o Capitão Dário, pescar o primeiro peixe e vender ao Nilo. Continua de onde parou.
-- **Objetivo sempre visível:** cartão na tela, seta na borda, marcador com distância e trilha no chão.
+- **Primeira pesca guiada:** ensina a lançar, fisgar, segurar e soltar, uma instrução por vez. O primeiro peixe é mais calmo e, se perder a fisgada, ele morde de novo.
+- **Objetivo sempre visível:** cartão na tela, seta na borda e um marcador com distância. Tocar no cartão mostra uma linha curta até o destino por alguns segundos.
+- **Personagens próprios:** os 5 NPCs do Porto têm modelo, textura e gestos feitos para o jogo.
 - **NPCs do Porto:** Capitão Dário (varas), Nilo (compra peixes), Velha Mara (missões), Luma (estaleiro) e Coral (iscas).
 - **NPCs da Ilha Coralina:** Kai (compra peixes), Jonas (barcos) e Nalu (iscas).
 - **Missões:** 3 principais no Porto, 4 secundárias e 3 pedidos por dia. O servidor paga cada prêmio uma única vez.
+
+![NPCs do Porto Maré Baixa](docs/imagens/npcs.jpg)
+
+| Fisgada no tutorial | Luta no tutorial |
+|---|---|
+| ![Fisgada](docs/imagens/tutorial-fisgada.jpg) | ![Luta](docs/imagens/tutorial-luta.jpg) |
 
 ### Barcos e ilhas
 - O Bote de Madeira é grátis. A **Lancha Coral** custa 8.000 moedas e só libera depois das 3 missões principais.
@@ -93,6 +101,7 @@ Partes que já existem, mas estão incompletas:
 - [ ] Testar em celular de verdade: toque, leitura e desempenho.
 - [ ] Testar com vários jogadores ao mesmo tempo.
 - [ ] Criar as 4 missões principais da Ilha Coralina. Sem elas, a jornada para ali.
+- [ ] Dar visual próprio a Tomé, Kai, Seu Jonas e Nalu, como os 5 NPCs do Porto já têm.
 - [ ] Modelar o Barco da Neblina. Hoje ele usa o ícone do Bote.
 - [ ] Mostrar no aquário os peixes marcados com "Exibir no aquário". Hoje só fica marcado.
 - [ ] Usar o XP de pescador. Ele já é salvo, mas não há níveis nem recompensas.
@@ -146,6 +155,7 @@ jogo/
   instancias/    mapa, modelos, telas e remotes em .rbxm
 arte/
   modelos/       kits 3D, texturas e ícones
+  npcs/          os 5 NPCs do Porto com .blend, .glb e textura
   peixes/        cada espécie com .blend, .glb, textura e ícone
   blender-scripts/  scripts Python que geram os modelos
 docs/            documento de design e imagens
@@ -168,12 +178,13 @@ Nos scripts, `.server.lua` é Script, `.client.lua` é LocalScript e `.lua` é M
 
 ## Como remontar no Studio
 
-O jogo oficial é o lugar salvo no Roblox. **Este repositório é uma cópia exportada da versão 57 e não sincroniza sozinho.** A remontagem abaixo ainda não foi testada do zero.
+O jogo oficial é o lugar salvo no Roblox. **Este repositório é uma cópia exportada da versão 64 e não sincroniza sozinho.** A remontagem abaixo ainda não foi testada do zero.
 
 1. Abra um Baseplate vazio e apague a Baseplate.
 2. Insira os `.rbxm` de `jogo/instancias` (botão direito > *Insert from File*):
    - `Mapa_World` e `Workspace_outros` em **Workspace**;
    - `Assets` e `Remotes` em **ReplicatedStorage**;
+   - `NPCs_PortoMareBaixa` em **Workspace > World > Islands > PortoMareBaixa**, no lugar da pasta `NPCs` que vem no mapa (ela é antiga); `VaraDoDario` vai em `Objetos`;
    - `StarterGui` e `Lighting` nos serviços de mesmo nome.
 3. Recrie os scripts de `jogo/scripts` nas mesmas pastas. No Windows ou Mac, o [Rojo](https://rojo.space) pode ajudar.
 4. O relevo não vai no `.rbxm`. No modo de edição, rode na Command Bar:
