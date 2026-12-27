@@ -1,0 +1,72 @@
+-- BoatEffects: tudo que se mexe e brilha num barco. Só no cliente e só perto do jogador.
+-- Hélice, leme, velas, sonar, espuma, fumaça, vapor, farol, lanternas à noite, som do motor, câmera e modo mergulho.
+local RS=game:GetService("ReplicatedStorage") local Run=game:GetService("RunService") local CS=game:GetService("CollectionService") local L=game:GetService("Lighting") local pl=game:GetService("Players").LocalPlayer
+local W=require(RS.Shared.Config.WorldConfig) local BC=require(RS.Shared.BoatConfig) local C=require(RS.Shared.FishingConfig) local X=require(script.Parent:WaitForChild("FishingVFXController"))
+local V,NS,NK,NR,CA=Vector3.new,NumberSequence.new,NumberSequenceKeypoint.new,NumberRange.new,CFrame.Angles local RGB=Color3.fromRGB
+local PERTO,LONGE=W.Limites.DistanciaBarco,210 local MOTOR="rbxassetid://9112750448"
+local function noite() local h=L.ClockTime return h>=18.3 or h<5.9 end
+local barcos={}
+local function emi(at,t) local e=Instance.new("ParticleEmitter") e.Rate=0 for k,v in t do e[k]=v end e.Parent=at return e end
+local function entra(m)
+	local root=m:WaitForChild("Boat_Root",10) if not root then return end local cfg=BC.Barco[m.Name] or BC.Lista[1] local v=cfg.Visual
+	local b={m=m,root=root,cfg=cfg,v=v,seat=m:WaitForChild("DriverSeat",5),j={},g=0,st=0,velas={},longe={},luz={},far={},e={},n=nil,som=nil,sonar=0,k=math.random()*6}
+	for _,n in {"Propeller","Propeller_2","Rudder","Motor","Sonar"} do local p=m:FindFirstChild(n) b.j[n]=p and p:FindFirstChildWhichIsA("Motor6D") end
+	for _,p in m:GetChildren() do if p.Name=="Flag_or_Sail" or p.Name:find("^Vela_") then local j=p:FindFirstChildWhichIsA("Motor6D") if j then b.velas[#b.velas+1]=j end end if p.Name=="Detalhe" or p.Name=="Cordame" then b.longe[#b.longe+1]=p end end
+	b.lan=m:FindFirstChild("LanternGroup") b.bri=m:FindFirstChild("Brilho")
+	for _,d in root:GetDescendants() do if d.Name=="LuzBarco" then b.luz[#b.luz+1]=d elseif d.Name=="LuzFarol" then b.far[#b.far+1]=d end end
+	local wl,wr,bw=root:FindFirstChild("WakeAttachment_Left"),root:FindFirstChild("WakeAttachment_Right"),root:FindFirstChild("BowWaveAttachment") local f=v.Espuma
+	if wl and wr and bw then
+		local cor=v.Magma and ColorSequence.new(RGB(255,236,220)) or ColorSequence.new(Color3.new(1,1,1))
+		local function esp(at,k) return emi(at,{Texture=W.Img.Nevoa,Lifetime=NR(1.1,2.1),Speed=NR(1,3+f),SpreadAngle=Vector2.new(40,40),Size=NS(1.1*k,4.4*k),Transparency=NS(0.25,1),LightInfluence=1,Rotation=NR(0,360),Color=cor}) end
+		b.e.a,b.e.b=esp(wl,0.6+0.5*f),esp(wr,0.6+0.5*f) b.e.c=esp(bw,0.5+0.5*f)
+		b.e.gota=emi(bw,{Texture=C.Img.Gota,Lifetime=NR(0.4,0.8),Speed=NR(7,13+3*f),SpreadAngle=Vector2.new(55,30),EmissionDirection=Enum.NormalId.Top,Acceleration=V(0,-38,0),Size=NS(0.22+0.1*f,0),Transparency=NS(0.2,1),LightInfluence=0.8,Color=cor})
+		local tr=Instance.new("Trail") tr.Attachment0=wl tr.Attachment1=wr tr.Lifetime=1.6+f*0.9 tr.Texture=W.Img.Espuma tr.TextureMode=Enum.TextureMode.Wrap tr.TextureLength=16 tr.Transparency=NS(0.35,1) tr.LightInfluence=1 tr.WidthScale=NS(1,2.2+f*0.5) tr.Enabled=false tr.Parent=root b.t=tr
+	end
+	if v.Fumaca then b.fum={} for _,n in {"Fumaca","Fumaca2"} do local a=root:FindFirstChild(n) if a then b.fum[#b.fum+1]=emi(a,{Texture=W.Img.Nevoa,Lifetime=NR(2.6,4),Speed=NR(2.4,4),SpreadAngle=Vector2.new(9,9),Acceleration=V(0.6,0.8,0),Drag=0.4,Size=NS(v.Magma and 1.6 or 1.1,v.Magma and 7 or 4.6),Transparency=NS({NK(0,0.55),NK(0.4,0.72),NK(1,1)}),LightInfluence=1,Rotation=NR(0,360),RotSpeed=NR(-20,20),Color=v.Magma and ColorSequence.new(RGB(150,118,110),RGB(92,86,92)) or ColorSequence.new(RGB(236,244,250),RGB(190,206,220))}) end end end
+	if v.Vapor then b.vap={} for _,a in root:GetChildren() do if a.Name:find("^Vapor_") then local lado=a.Name:find("_E") and -1 or 1 a.CFrame=CFrame.lookAt(a.Position,a.Position+V(lado,0.5,0.35)) b.vap[#b.vap+1]={t=math.random()*4,e=emi(a,{Texture=W.Img.Nevoa,Lifetime=NR(0.9,1.5),Speed=NR(6,10),EmissionDirection=Enum.NormalId.Front,SpreadAngle=Vector2.new(12,12),Drag=2.2,Acceleration=V(0,2,0),Size=NS(0.8,5),Transparency=NS(0.5,1),LightInfluence=0.9,Rotation=NR(0,360)})} end end end
+	if v.Magma then local a=Instance.new("Attachment") a.Position=V(0,3.6,0) a.Parent=root local l=Instance.new("PointLight") l.Color=RGB(255,120,40) l.Range=34 l.Brightness=1 l.Shadows=false l.Parent=a b.mag=l end
+	if v.Vagalumes then b.vag=emi(root:FindFirstChild("CameraAnchor") or root,{Texture=W.Img.Brilho,Shape=Enum.ParticleEmitterShape.Box,Lifetime=NR(2,3.6),Speed=NR(0.3,1.1),SpreadAngle=Vector2.new(180,180),Size=NS({NK(0,0),NK(0.4,0.42),NK(1,0)}),LightEmission=1,LightInfluence=0,Color=ColorSequence.new(RGB(90,255,226),RGB(120,210,255))}) end
+	if v.AbreNeblina then b.neb={} for _,l in {-1,1} do local a=Instance.new("Attachment") a.Position=V(l*3,3,-15) a.CFrame=CFrame.lookAt(a.Position,a.Position+V(l,0.1,-0.35)) a.Parent=root b.neb[#b.neb+1]=emi(a,{Texture=W.Img.Nevoa,Lifetime=NR(1.8,2.8),Speed=NR(7,11),EmissionDirection=Enum.NormalId.Front,SpreadAngle=Vector2.new(16,8),Drag=1.4,Size=NS(3,11),Transparency=NS({NK(0,1),NK(0.25,0.72),NK(1,1)}),LightInfluence=1,Rotation=NR(0,360),Color=ColorSequence.new(RGB(190,232,230))}) end end
+	if v.Gelo then b.gel=emi(bw,{Texture=C.Img.Cintilar or W.Img.Cintilar,Lifetime=NR(0.5,1),Speed=NR(6,14),SpreadAngle=Vector2.new(70,40),EmissionDirection=Enum.NormalId.Top,Acceleration=V(0,-26,0),Size=NS(0.55,0.1),Transparency=NS(0.1,1),LightEmission=0.4,LightInfluence=0.5,Rotation=NR(0,360),RotSpeed=NR(-200,200),Color=ColorSequence.new(RGB(220,246,255),RGB(150,220,255))}) end
+	if v.Bolhas then b.bol={} for _,n in {"Bolhas_E","Bolhas_D"} do local a=root:FindFirstChild(n) if a then b.bol[#b.bol+1]=emi(a,{Texture=C.Img.Anel,Lifetime=NR(1.2,2.4),Speed=NR(1,2.6),SpreadAngle=Vector2.new(30,30),Acceleration=V(0,5,0),Size=NS(0.35,1),Transparency=NS(0.15,1),LightEmission=0.7,LightInfluence=0.5,Color=ColorSequence.new(RGB(190,244,255))}) end end end
+	-- farol: cone de luz visível
+	if v.Farol then b.cone={} for _,l in b.far do local a=l.Parent local z=Instance.new("Attachment") z.Position=a.Position+V(0,-v.Farol[1]*0.10,-v.Farol[1]) z.Parent=root local q=Instance.new("Beam") q.Attachment0=a q.Attachment1=z q.Width0=v.Farol[2]*0.5 q.Width1=v.Farol[3]*1.35 q.FaceCamera=true q.Texture=C.Img.Brilho q.TextureMode=Enum.TextureMode.Stretch q.TextureSpeed=0 q.LightEmission=1 q.LightInfluence=0 q.Segments=8 q.Color=ColorSequence.new(l.Color) q.Enabled=false q.Parent=root b.cone[#b.cone+1]=q l.Range=60 l.Angle=40 end end
+	barcos[m]=b
+end
+for _,m in CS:GetTagged("Barco") do task.spawn(entra,m) end CS:GetInstanceAddedSignal("Barco"):Connect(entra) CS:GetInstanceRemovedSignal("Barco"):Connect(function(m) local b=barcos[m] if b and b.som then b.som:Destroy() end barcos[m]=nil end)
+-- câmera: barco grande pede câmera mais longe. Só dá um passo para trás, depois o jogador manda.
+local function sentou(h) h:GetPropertyChangedSignal("SeatPart"):Connect(function() local s=h.SeatPart game:GetService("ProximityPromptService").Enabled=s==nil local m=s and s:FindFirstAncestorOfClass("Model") local cfg=m and BC.Barco[m.Name] if cfg then if s.Name=="DriverSeat" then h:UnequipTools() end pl:SetAttribute("NoBarco",s.Name=="DriverSeat" and m.Name or nil) local z=cfg.Zoom pl.CameraMaxZoomDistance=math.max(pl.CameraMaxZoomDistance,z+40) pl.CameraMinZoomDistance=z task.delay(0.4,function() pl.CameraMinZoomDistance=0.5 end) else pl:SetAttribute("NoBarco",nil) end end) end
+local function corpo(c) local h=c:WaitForChild("Humanoid",10) game:GetService("ProximityPromptService").Enabled=true if h then sentou(h) end pl:SetAttribute("NoBarco",nil) end pl.CharacterAdded:Connect(corpo) if pl.Character then task.spawn(corpo,pl.Character) end
+-- embaixo da água: tudo mais azul e mais escuro conforme desce
+local cc=Instance.new("ColorCorrectionEffect") cc.Name="Mergulho" cc.Enabled=false cc.Parent=L local bl=Instance.new("BlurEffect") bl.Name="MergulhoBlur" bl.Size=0 bl.Enabled=false bl.Parent=L
+local plano=X.Base(V(0,-50,0)) plano.Name="ParticulasDoFundo" plano.Size=V(90,40,90) local pf=emi(plano,{Texture=W.Img.Brilho,Lifetime=NR(3,5),Speed=NR(0.2,0.7),SpreadAngle=Vector2.new(180,180),Size=NS({NK(0,0),NK(0.5,0.3),NK(1,0)}),LightEmission=0.8,LightInfluence=0,Color=ColorSequence.new(RGB(130,240,255),RGB(180,140,255)),Transparency=NS(0.3)})
+-- mergulhou: a câmera desce junto, em vez de ficar olhando a água por cima
+local desce=0 Run:BindToRenderStep("CameraMergulho",Enum.RenderPriority.Camera.Value+3,function(dt) local h=pl.Character and pl.Character:FindFirstChildOfClass("Humanoid") local s=h and h.SeatPart local m=s and s:FindFirstAncestorOfClass("Model") local on=m~=nil and m:GetAttribute("Mergulho")==true and s.Position.Y<-4 desce+=((on and 1 or 0)-desce)*math.min(1,dt*1.6) if desce<0.02 or not s then return end
+	local cam=workspace.CurrentCamera local cf=cam.CFrame if cf.Position.Y>-3 then local foco=s.Position+V(0,3,0) local d=cf.Position-foco local p=V(cf.Position.X,cf.Position.Y+(-3-cf.Position.Y)*desce,cf.Position.Z) local chao=V(d.X,0,d.Z) if chao.Magnitude>34 then p=V(foco.X,p.Y,foco.Z)+chao.Unit*(chao.Magnitude+(34-chao.Magnitude)*desce) end cam.CFrame=CFrame.lookAt(p,cf.Position:Lerp(p,1)+cf.LookVector:Lerp((foco-p).Unit,desce)) end end)
+local t,lento,mar=0,9,0
+Run.RenderStepped:Connect(function(dt)
+	t+=dt lento+=dt local cp=workspace.CurrentCamera.CFrame.Position local ch=pl.Character local r=ch and ch:FindFirstChild("HumanoidRootPart") local p=r and r.Position or cp
+	local cl=W.Clima[workspace:GetAttribute("Clima") or "Limpo"] or W.Clima.Limpo local vento=cl.vento local nt=noite() or cl.escuro>0.45 local neb=workspace:GetAttribute("Clima")=="Neblina" local passo=lento>=0.5 if passo then lento=0 end
+	local fundo=math.clamp((-0.6-cp.Y)/14,0,1) local dentro=cp.Y<-0.2 mar+=((dentro and 1 or 0)-mar)*math.min(1,dt*6)
+	cc.Enabled=mar>0.02 bl.Enabled=cc.Enabled if cc.Enabled then cc.TintColor=Color3.new(1,1,1):Lerp(RGB(96,176,226):Lerp(RGB(46,84,170),fundo),mar) cc.Brightness=-0.05*mar-0.09*fundo cc.Saturation=-0.05*mar bl.Size=3*mar plano.CFrame=CFrame.new(cp) end pf.Rate=mar>0.5 and 34 or 0
+	for m,b in barcos do if not b.root.Parent then continue end local dist=(b.root.Position-cp).Magnitude local perto=dist<PERTO+(b.cfg.Grande and 160 or 0)
+		if passo then local l=dist>LONGE+(b.cfg.Grande and 160 or 0) if l~=b.sumiu then b.sumiu=l for _,q in b.longe do q.LocalTransparencyModifier=l and 1 or 0 end end
+			local on=nt or m:GetAttribute("Mergulho")==true local meu=b.seat and b.seat.Occupant~=nil
+			for _,q in b.luz do q.Brightness=on and (b.cfg.Grande and 1.1 or 0.9) or 0 q.Enabled=on and dist<190 end if b.lan then b.lan.Material=on and Enum.Material.Neon or Enum.Material.SmoothPlastic local z=b.v.Neon if z then b.tex=b.tex or b.lan.TextureID b.lan.TextureID=on and "" or b.tex b.lan.Color=on and RGB(z[1],z[2],z[3]) or Color3.new(1,1,1) end end
+			local far=meu and (on or neb) for _,q in b.far do q.Brightness=far and 1.5 or 0 q.Enabled=far end if b.cone then local a=b.v.Farol[4] if neb and b.v.AbreNeblina then a-=0.15 end for _,q in b.cone do q.Enabled=far q.Transparency=NS({NK(0,a-0.3),NK(0.5,a),NK(1,1)}) end end end
+		if not perto then if b.ativo then b.ativo=false for _,e in b.root:GetDescendants() do if e:IsA("ParticleEmitter") then e.Rate=0 end end if b.som then b.som.Volume=0 end end continue end b.ativo=true
+		local v=b.root.AssemblyLinearVelocity local sp=V(v.X,0,v.Z).Magnitude local on=b.seat and b.seat.Occupant~=nil local j,cfg,vi=b.j,b.cfg,b.v local afun=b.root.Position.Y<W.NivelDoMar-(m:GetAttribute("LinhaDagua") or 0)-4
+		b.g+=dt*(on and 5 or 0)+dt*sp*1.1 if j.Propeller then j.Propeller.Transform=CA(0,0,b.g) end if j.Propeller_2 then j.Propeller_2.Transform=CA(0,0,-b.g) end
+		local st=b.seat and b.seat.SteerFloat or 0 b.st+=(st-b.st)*math.min(1,dt*(cfg.Grande and 3 or 6))
+		if j.Rudder then j.Rudder.Transform=CA(0,b.st*0.6,0) end if j.Motor then j.Motor.Transform=CA(0,b.st*0.45,on and math.sin(t*60)*0.006 or 0) end if j.Sonar then j.Sonar.Transform=CA(0,t*1.1,0) end
+		for i,q in b.velas do if vi.Magma then q.Transform=CA(math.sin(t*(0.9+vento*0.5)+i*1.3+b.k)*(0.025+vento*0.02)-math.min(0.09,sp*0.0025),0,math.sin(t*0.7+i)*0.008) else local a=m.Name=="Boat_Mist" and 0.3 or 1 q.Transform=CA(0,math.sin(t*(a<1 and 0.8 or 3+vento*2)+b.k)*(0.14+vento*0.08+sp*0.003)*a,0) end end
+		if b.e.a then local k=afun and 0 or math.clamp(sp/22,0,1) local f=vi.Espuma b.e.a.Rate=k*(9+7*f) b.e.b.Rate=k*(9+7*f) b.e.c.Rate=k>0.35 and k*(6+7*f) or 0 b.e.gota.Rate=k>0.45 and k*(6+9*f) or 0 b.t.Enabled=sp>3 and not afun end
+		if b.gel then b.gel.Rate=sp>14 and 10 or 0 end if b.fum then for _,e in b.fum do e.Rate=on and 4+sp*0.12 or 1.6 end end
+		if b.vap then for _,q in b.vap do q.t-=dt if q.t<0 then q.t=on and 2+math.random()*3 or 5+math.random()*6 q.fim=0.5 end if q.fim then q.fim-=dt q.e.Rate=q.fim>0 and 26 or 0 if q.fim<=0 then q.fim=nil end end end end
+		if b.mag then local k=0.5+0.5*math.sin(t*1.3+b.k) b.mag.Brightness=(nt and 1.6 or 0.5)*(0.7+0.5*k) if b.bri then b.bri.Color=RGB(226,70,14):Lerp(RGB(255,140,40),k) end end
+		if vi.Pulsa and b.bri then b.bri.Color=RGB(70,226,255):Lerp(RGB(158,104,255),0.5+0.5*math.sin(t*0.9+b.k)) end
+		if b.vag then b.vag.Rate=(nt or neb) and 7 or 0 end if b.neb then for _,e in b.neb do e.Rate=neb and sp>5 and 7 or 0 end end if b.bol then for _,e in b.bol do e.Rate=afun and 16 or (sp>8 and 4 or 0) end end
+		if vi.Sonar and on then b.sonar-=dt if b.sonar<=0 then b.sonar=afun and 3.2 or 5 local a=b.root:FindFirstChild("Sonar") if a then if not b.pul then b.pul=emi(a,{Texture=C.Img.Anel,Lifetime=NR(1.6),Speed=NR(0.01),EmissionDirection=Enum.NormalId.Top,Orientation=Enum.ParticleOrientation.VelocityPerpendicular,Size=NS(1,46),Transparency=NS({NK(0,0.2),NK(1,1)}),LightEmission=1,LightInfluence=0,Color=ColorSequence.new(RGB(110,236,255),RGB(170,130,255))}) end b.pul:Emit(1) if dist<120 then X.Notas({31},0.1,0.12) end end end end
+		if vi.Som>0 then if not b.som then local s=Instance.new("Sound") s.Name="Motor" s.SoundId=MOTOR s.Looped=true s.Volume=0 s.RollOffMinDistance=16 s.RollOffMaxDistance=150 s.SoundGroup=game:GetService("SoundService"):FindFirstChild("Pesca") s.Parent=b.root b.som=s end local a=on and 0.16+0.34*math.min(1,sp/cfg.Vel) or 0 b.som.Volume+=(a-b.som.Volume)*math.min(1,dt*3) b.som.PlaybackSpeed=vi.Som*(0.8+0.5*math.min(1,sp/cfg.Vel)) if a>0 and not b.som.IsPlaying then b.som:Play() elseif a==0 and b.som.Volume<0.01 and b.som.IsPlaying then b.som:Stop() end end
+	end
+end)

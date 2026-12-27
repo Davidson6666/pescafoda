@@ -35,6 +35,8 @@ O design completo está em [docs/DESIGN.md](docs/DESIGN.md). Onde ele diverge do
 | NPCs e lojas (varas, iscas, peixes, estaleiro) | Feito |
 | Missões principais do Porto, secundárias e diárias | Feito |
 | Lancha Coral, rota até Coralina e viagem rápida | Feito |
+| 6 barcos e 6 varas com modelo, efeitos e vitrine 3D próprios | Feito |
+| Marina Pessoal com a coleção de barcos | Feito |
 | Missões principais da Ilha Coralina e próximas ilhas | Só configurado |
 | Minimapa | Não começado |
 
@@ -73,7 +75,34 @@ O design completo está em [docs/DESIGN.md](docs/DESIGN.md). Onde ele diverge do
 |---|---|
 | ![Fisgada](docs/imagens/tutorial-fisgada.jpg) | ![Luta](docs/imagens/tutorial-luta.jpg) |
 
-### Barcos e ilhas
+### Barcos e varas
+
+![Marina Pessoal com os seis barcos](docs/imagens/marina.jpg)
+
+Cada nível tem silhueta própria, não é troca de cor. Os barcos têm hélice, leme e velas que se mexem, espuma, lanternas à noite e colisor simples.
+
+| Barco | Vara | Marca registrada do barco |
+|---|---|---|
+| Bote de Madeira | Vara de Bambu | Remo, caixa térmica e lanterninha |
+| Lancha Coral | Vara de Fibra Coral | Pintura de peixe tropical e motor de popa |
+| Cortador Nebuloso | Vara Nebulosa | Farol que atravessa a neblina |
+| Quebra-Gelo Aurora | Vara Glacial | Proa de aço; balança pouco na tempestade |
+| Galeão da Cinza | Vara Vulcânica | Navio grande com caldeira e magma |
+| Submarino Abissal | Vara Abissal | Mergulha até 22 studs, com sonar |
+
+Só o Bote, a Lancha e as duas primeiras varas podem ser obtidos hoje no Porto; a Vara Nebulosa libera ao descobrir a Ilha Coralina. O resto já funciona no Studio pelos testes, mas espera as próximas ilhas.
+
+| Modelos | Galeão à noite | Submarino mergulhando |
+|---|---|---|
+| ![Barcos](docs/imagens/barcos.jpg) | ![Galeão](docs/imagens/galeao-noite.jpg) | ![Submarino](docs/imagens/submarino-mergulho.jpg) |
+
+![Carretilhas das seis varas](docs/imagens/varas.jpg)
+
+- **Loja e estaleiro:** modelo 3D girando, comparação com o que está em uso e escolha de usar agora ou depois.
+- **Marina Pessoal:** todo barco conquistado fica ancorado lá.
+- **A bordo:** sentar é por botão, então dá para pescar de pé no convés.
+
+### Ilhas e rotas
 - O Bote de Madeira é grátis. A **Lancha Coral** custa 8.000 moedas e só libera depois das 3 missões principais.
 - Rota sem parede invisível: a correnteza devolve quem vai com o barco errado.
 - **Jornada das Ilhas:** mostra onde você está, o que falta e a viagem rápida para ilhas já descobertas.
@@ -102,7 +131,7 @@ Partes que já existem, mas estão incompletas:
 - [ ] Testar com vários jogadores ao mesmo tempo.
 - [ ] Criar as 4 missões principais da Ilha Coralina. Sem elas, a jornada para ali.
 - [ ] Dar visual próprio a Tomé, Kai, Seu Jonas e Nalu, como os 5 NPCs do Porto já têm.
-- [ ] Modelar o Barco da Neblina. Hoje ele usa o ícone do Bote.
+- [ ] Fazer o tamanho do barco valer: hoje a capacidade não aumenta a Bolsa.
 - [ ] Mostrar no aquário os peixes marcados com "Exibir no aquário". Hoje só fica marcado.
 - [ ] Usar o XP de pescador. Ele já é salvo, mas não há níveis nem recompensas.
 - [ ] Equilibrar os preços com testes reais. Pela simulação, juntar as 8.000 moedas da Lancha leva de 165 a 200 capturas, além dos prêmios das missões.
@@ -156,6 +185,7 @@ jogo/
 arte/
   modelos/       kits 3D, texturas e ícones
   npcs/          os 5 NPCs do Porto com .blend, .glb e textura
+  naval/         os 6 barcos e as 6 varas com .blend, .glb e textura
   peixes/        cada espécie com .blend, .glb, textura e ícone
   blender-scripts/  scripts Python que geram os modelos
 docs/            documento de design e imagens
@@ -178,13 +208,16 @@ Nos scripts, `.server.lua` é Script, `.client.lua` é LocalScript e `.lua` é M
 
 ## Como remontar no Studio
 
-O jogo oficial é o lugar salvo no Roblox. **Este repositório é uma cópia exportada da versão 65 e não sincroniza sozinho.** A remontagem abaixo ainda não foi testada do zero.
+O jogo oficial é o lugar salvo no Roblox. **Este repositório é uma cópia exportada da versão 73 e não sincroniza sozinho.** A remontagem abaixo ainda não foi testada do zero.
 
 1. Abra um Baseplate vazio e apague a Baseplate.
 2. Insira os `.rbxm` de `jogo/instancias` (botão direito > *Insert from File*):
    - `Mapa_World` e `Workspace_outros` em **Workspace**;
    - `Assets` e `Remotes` em **ReplicatedStorage**;
    - `NPCs_PortoMareBaixa` em **Workspace > World > Islands > PortoMareBaixa**, no lugar da pasta `NPCs` que vem no mapa (ela é antiga); `VaraDoDario` vai em `Objetos`;
+   - `Barcos`: a pasta `Boats` vai em **ServerStorage > Assets** e `BoatPreview` em **ReplicatedStorage > Assets**;
+   - `Varas` em **ReplicatedStorage > Assets > FishingGear**, no lugar da pasta `Rods` antiga;
+   - `Mundo_Barcos_e_Vitrine`: `Boats` em **Workspace > World** e `MostruarioVaras` em **PortoMareBaixa**, no lugar das antigas;
    - `StarterGui` e `Lighting` nos serviços de mesmo nome.
 3. Recrie os scripts de `jogo/scripts` nas mesmas pastas. No Windows ou Mac, o [Rojo](https://rojo.space) pode ajudar.
 4. O relevo não vai no `.rbxm`. No modo de edição, rode na Command Bar:

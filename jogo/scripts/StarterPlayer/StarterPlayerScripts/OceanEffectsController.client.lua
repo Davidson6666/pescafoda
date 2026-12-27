@@ -1,5 +1,5 @@
 -- OceanEffectsController: vida do mar perto do jogador (espuma, cardumes, sombras, gaivotas, bioluminescência),
--- balanço das palmeiras, boias e peças móveis dos barcos. Tudo local e limitado por WorldConfig.Limites.
+-- balanço das palmeiras e boias. Barcos ficam no BoatEffects. Tudo local e limitado por WorldConfig.Limites.
 local RS=game:GetService("ReplicatedStorage") local Run=game:GetService("RunService") local CS=game:GetService("CollectionService") local L=game:GetService("Lighting") local Players=game:GetService("Players")
 local W=require(RS.Shared.Config.WorldConfig) local FA=require(RS.Shared.Modules.FishAnimator) local PM=require(RS.Shared.Modules:WaitForChild("PeixeModelo"))
 local Lim=W.Limites local pl=Players.LocalPlayer
@@ -48,22 +48,6 @@ for _,m in CS:GetTagged("Palmeira") do addP(m) end CS:GetInstanceAddedSignal("Pa
 local boias={}
 local function addB(m) boias[m]={cf=m:GetPivot(),k=math.random()*6} end
 for _,m in CS:GetTagged("BoiaFlutuante") do addB(m) end CS:GetInstanceAddedSignal("BoiaFlutuante"):Connect(addB) CS:GetInstanceRemovedSignal("BoiaFlutuante"):Connect(function(m) boias[m]=nil end)
--- ===== barcos: hélice, leme, bandeira, motor, espuma =====
-local barcos={}
-local function addBoat(m)
-	local root=m:WaitForChild("Boat_Root",10) if not root then return end
-	local b={m=m,root=root,seat=m:WaitForChild("DriverSeat",5),j={},g=0}
-	for _,n in {"Propeller","Propeller_2","Rudder","Flag_or_Sail","Motor","Sonar"} do local p=m:FindFirstChild(n) b.j[n]=p and p:FindFirstChildWhichIsA("Motor6D") end
-	local wl,wr=root:FindFirstChild("WakeLeft"),root:FindFirstChild("WakeRight")
-	if wl and wr then
-		local function esp(at) local e=Instance.new("ParticleEmitter") e.Texture=W.Img.Nevoa e.Rate=0 e.Lifetime=NumberRange.new(1.2,2.2) e.Speed=NumberRange.new(1,3) e.SpreadAngle=Vector2.new(40,40) e.Size=NumberSequence.new(1.4,5.5) e.Transparency=NumberSequence.new(0.25,1) e.LightInfluence=1 e.Rotation=NumberRange.new(0,360) e.Parent=at return e end
-		b.e={esp(wl),esp(wr),esp(root:FindFirstChild("Bow"))}
-		local tr=Instance.new("Trail") tr.Attachment0=wl tr.Attachment1=wr tr.Lifetime=2.6 tr.Texture=W.Img.Espuma tr.TextureMode=Enum.TextureMode.Wrap tr.TextureLength=16 tr.Transparency=NumberSequence.new(0.35,1) tr.LightInfluence=1 tr.WidthScale=NumberSequence.new(1,3) tr.Enabled=false tr.Parent=root b.t=tr
-	end
-	barcos[m]=b
-end
-for _,m in CS:GetTagged("Barco") do task.spawn(addBoat,m) end CS:GetInstanceAddedSignal("Barco"):Connect(addBoat) CS:GetInstanceRemovedSignal("Barco"):Connect(function(m) barcos[m]=nil end)
-
 local t,lento,hz,ult=0,9,0,0
 Run.RenderStepped:Connect(function(dt)
 	t+=dt lento+=dt hz+=dt local p=foco() local cl=W.Clima[workspace:GetAttribute("Clima") or "Limpo"] or W.Clima.Limpo local vento=cl.vento local nt=noite()
@@ -97,17 +81,7 @@ Run.RenderStepped:Connect(function(dt)
 		if s.pe then local v=math.clamp(math.min((s.t-4)/5,(27-s.t)/5),0,1) for q,b in s.pe do q.Transparency=1-(1-b)*v end end end
 	for _,g in gaiv do g.a+=dt*g.v local q=g.c+V(math.cos(g.a)*g.r,math.sin(t*0.6+g.r)*2.5,math.sin(g.a)*g.r) local s=g.v>0 and 1 or -1 local cf=CFrame.lookAt(q,q+V(-math.sin(g.a)*s,0,math.cos(g.a)*s))*CFrame.Angles(0,0,-0.3*s) g.co.CFrame=cf
 		local bat=math.sin(t*7+g.r)*(math.sin(t*0.5+g.r)>0 and 0.5 or 0.08) if g.e then g.e.CFrame=cf*CFrame.Angles(0,0,-bat)*g.e:GetAttribute("Off") g.d.CFrame=cf*CFrame.Angles(0,0,bat)*g.d:GetAttribute("Off") end end
-	for _,b in barcos do if (b.root.Position-p).Magnitude<Lim.DistanciaBarco then
-		local v=b.root.AssemblyLinearVelocity local sp=V(v.X,0,v.Z).Magnitude local on=b.seat and b.seat.Occupant~=nil b.g+=dt*(on and 5 or 0)+dt*sp*1.1
-		local j=b.j if j.Propeller then j.Propeller.Transform=CFrame.Angles(0,0,b.g) end if j.Propeller_2 then j.Propeller_2.Transform=CFrame.Angles(0,0,-b.g) end
-		local st=b.seat and b.seat.SteerFloat or 0 b.st=(b.st or 0)+(st-(b.st or 0))*math.min(1,dt*6)
-		if j.Rudder then j.Rudder.Transform=CFrame.Angles(0,b.st*0.6,0) end if j.Motor then j.Motor.Transform=CFrame.Angles(0,b.st*0.45,on and math.sin(t*60)*0.006 or 0) end
-		if j.Flag_or_Sail then j.Flag_or_Sail.Transform=CFrame.Angles(0,math.sin(t*(3+vento*2)+b.root.Position.X)*(0.14+vento*0.08+sp*0.003),0) end if j.Sonar then j.Sonar.Transform=CFrame.Angles(0,t*1.4,0) end
-		if b.e then local m=math.clamp(sp/22,0,1) b.e[1].Rate=m*16 b.e[2].Rate=m*16 b.e[3].Rate=m>0.35 and m*14 or 0 b.t.Enabled=sp>3 end
-	end end
 end)
--- luz das lanternas dos barcos acompanha a noite
-task.spawn(function() while true do task.wait(2) local n=noite() for _,b in barcos do for _,d in b.root:GetDescendants() do if d.Name=="LuzBarco" then d.Brightness=n and 1.8 or 0 end end end end end)
 -- runas do santuário acendem na lua cheia
 local function runas() local on=workspace:GetAttribute("LuaCheia")==true for _,r in CS:GetTagged("RunaSantuario") do r.Material=on and Enum.Material.Neon or Enum.Material.SmoothPlastic r.Color=on and Color3.fromRGB(190,120,255) or Color3.fromRGB(96,80,130) end end
 workspace:GetAttributeChangedSignal("LuaCheia"):Connect(runas) CS:GetInstanceAddedSignal("RunaSantuario"):Connect(function() task.defer(runas) end) runas()

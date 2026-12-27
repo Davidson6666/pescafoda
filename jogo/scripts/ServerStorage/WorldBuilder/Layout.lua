@@ -301,7 +301,7 @@ function L.barcos(W)
 	b("Boat_01_WoodenSkiff",330,-13,-math.pi/2,true) b("Boat_01_WoodenSkiff",306,13,-math.pi/2,true) b("Boat_02_CoralBoat",345,16,-math.pi/2,true)
 	b("Boat_02_CoralBoat",1620,34,math.pi/2,true) b("Boat_01_WoodenSkiff",1648,6,math.pi/2,true)
 	-- mostruário do estaleiro: os barcos que o jogador vai querer conquistar
-	b("Boat_03_Icebreaker",292,196,-2.2) b("Boat_04_VolcanicVessel",256,238,-2.2) b("Boat_05_AbyssSubmarine",318,150,-2.2)
+	b("Boat_03_Icebreaker",292,196,-2.2) b("Boat_04_VolcanicVessel",256,238,-2.2) b("Boat_05_AbyssSubmarine",318,150,-2.2) b("Boat_Mist",336,190,-2.2)
 end
 function L.run()
 	local W=fold(workspace,"World") index() table.clear(taken)

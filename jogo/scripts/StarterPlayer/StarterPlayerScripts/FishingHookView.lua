@@ -13,6 +13,8 @@ function H.new()
 	local l=Instance.new("Beam") l.Width0=0.06 l.Width1=0.085 l.FaceCamera=true l.LightInfluence=0.35 l.LightEmission=0.35 l.Segments=22 l.Transparency=NumberSequence.new(0.08) l.Color=ColorSequence.new(Color3.fromRGB(245,250,255)) l.Attachment0=s.a l.Attachment1=s.b l.Parent=p s.l=l
 	return s
 end
+-- cada vara tem a sua linha: clara, azul, violeta...
+function H:Vara(id) local v=require(RS.Shared.LojaConfig).Vara[id] local c=v and v.Linha if not c then return end self.cor=Color3.fromRGB(c[1],c[2],c[3]) self.r=nil self.l.LightEmission=v.Forca>=45 and 0.9 or 0.35 self.l.LightInfluence=v.Forca>=45 and 0 or 0.35 end
 function H:Voar(o,v,tempo,ponto,agua,fim) self.modo="voo" self.t=0 self.o=o self.v=v self.dur=tempo self.fimP=ponto self.agua=agua self.fim=fim self.de=self.pos self.trail.Enabled=true end
 function H:Pousar(p) self.modo="agua" self.t=0 self.base=V(p.X,Y,p.Z) self.vy=-7 self.dy=0 self.trail.Enabled=false self.dx=V(0,0,0) self.vx=V(0,0,0) end
 function H:Beliscar(f) self.vy=-(3.6+f) local a=math.random()*6.28 self.vx=(self.vx or V(0,0,0))+V(math.cos(a),0,math.sin(a))*(2.2+f) end
@@ -73,7 +75,7 @@ function H:Step(dt,tip,frente)
 		local x0,x1=(u+down+vib),(u-down-vib) local function q(x) x=x.Unit local z=math.abs(x.Y)>0.98 and V(1,0,0) or Vector3.yAxis return CFrame.fromMatrix(Vector3.zero,x,x:Cross(z).Unit) end
 		self.a.WorldCFrame=q(x0)+A self.b.WorldCFrame=q(x1)+B self.l.CurveSize0=len*0.33*x0.Magnitude self.l.CurveSize1=len*0.33*x1.Magnitude
 	end
-	local r=math.clamp((self.tensao-0.6)/0.35,0,1) if self.modo~="luta" then r=0 end if r~=self.r then self.r=r self.l.Color=ColorSequence.new(Color3.fromRGB(245,250,255):Lerp(Color3.fromRGB(255,84,70),r)) self.l.Width1=0.085+r*0.05 end
+	local r=math.clamp((self.tensao-0.6)/0.35,0,1) if self.modo~="luta" then r=0 end if r~=self.r then self.r=r self.l.Color=ColorSequence.new((self.cor or Color3.fromRGB(245,250,255)):Lerp(Color3.fromRGB(255,84,70),r)) self.l.Width1=0.085+r*0.05 end
 end
 function H:Destroy() self:SemSombra() self.m:Destroy() self.p:Destroy() end
 return H

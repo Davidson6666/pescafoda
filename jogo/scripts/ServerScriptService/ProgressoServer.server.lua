@@ -15,9 +15,9 @@ liga("RequestNPCInteraction",nil,function(pl,id) return {ok=id~=nil and NP.Perto
 liga("RequestClaimStarterRod",nil,TS.PegarVara) liga("RequestSellTutorialFish","Peixes",TS.VenderPrimeiro)
 liga("RequestBuyRod",nil,function(pl,id) if not (NP.Perto(pl,"Varas") or NP.PertoDe(pl,"NaluBaitSeller")) then return {ok=false,motivo="longe"} end return EQ.ComprarVara(pl,id) end)
 liga("RequestEquipRod",nil,EQ.EquiparVara) liga("RequestBuyBait","Iscas",EQ.ComprarIsca) liga("RequestEquipBait",nil,EQ.EquiparIsca)
-liga("RequestBuyBoat","Barcos",BS.Comprar) liga("RequestEquipBoat",nil,BS.Equipar) liga("RequestCallBoat",nil,BS.Chamar) liga("RequestFastTravel",nil,PS.Viajar) liga("RequestClaimQuestReward",nil,QS.Receber)
+liga("RequestBuyBoat","Barcos",BS.Comprar) liga("RequestEquipBoat",nil,BS.Equipar) liga("RequestCallBoat",nil,BS.Chamar) liga("RequestDive",nil,BS.Mergulhar) liga("RequestFastTravel",nil,PS.Viajar) liga("RequestClaimQuestReward",nil,QS.Receber)
 game:GetService("Players").PlayerRemoving:Connect(function(p) ocup[p]=nil sujo[p]=nil end)
 -- só no Studio: atalhos de teste
 if Run:IsStudio() then local EC=require(P.EconomyService) local T=R:WaitForChild("TesteStudio",20) if T then T.OnServerEvent:Connect(function(pl,a,x) local d=DS.Perfil(pl) if not d then return end
 	if a=="moedas" then EC.Creditar(pl,math.clamp(tonumber(x) or 1000,0,1e6),"teste") elseif a=="tutorial" and typeof(x)=="string" then if x~="GetStarterRod" and not d.Equipment.Rods.Rod_Bamboo then EQ.DarVara(pl,"Rod_Bamboo") end TS.Ir(pl,x)
-	elseif a=="missoes" then for _,q in require(RS.Shared.QuestConfig).DaIlha("PortoMareBaixa") do d.Quests.P[q.Id]=q.Alvo if x=="tudo" then d.Quests.Feitas[q.Id]=true end end EV.Disparar(pl,"mudou") elseif a=="zerar" then task.wait(0.1) BS.Guardar(pl) EQ.Entregar(pl) TS.Retomar(pl) end end) end end
+	elseif a=="missoes" then for _,q in require(RS.Shared.QuestConfig).DaIlha("PortoMareBaixa") do d.Quests.P[q.Id]=q.Alvo if x=="tudo" then d.Quests.Feitas[q.Id]=true end end EV.Disparar(pl,"mudou") elseif a=="barco" and require(RS.Shared.BoatConfig).Barco[x] then d.Boats.Meus[x]=true d.Boats.Atual=x BS.Guardar(pl) EV.Disparar(pl,"mudou") elseif a=="vara" and require(RS.Shared.LojaConfig).Vara[x] then EQ.DarVara(pl,x) elseif a=="zerar" then task.wait(0.1) BS.Guardar(pl) EQ.Entregar(pl) TS.Retomar(pl) end end) end end

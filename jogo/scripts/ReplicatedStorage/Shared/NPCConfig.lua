@@ -15,5 +15,5 @@ N.NPC={
 	NaluBaitSeller={DisplayName="Nalu",Subtitle="Varas e Iscas Tropicais",Servico="Iscas",Ilha="IlhaCoralina",Pos=Vector3.new(1940,11,8),Folha=1,Icone=11,Acao="Ver iscas",Idle="Alegre",Fala="Aqui os peixes gostam de fruta!"},
 }
 -- Ícones: Folha 1 = T_IconesHUD, Folha 2 = T_IconesHUD2 (0 missões, 1 mapa, 2 engrenagem, 3 a 7 barcos)
-N.Folha={"rbxassetid://110950457106815","rbxassetid://134303109002564","rbxassetid://94943157302279"} -- 3 = símbolos brancos
+N.Folha={"rbxassetid://110950457106815","rbxassetid://134303109002564","rbxassetid://94943157302279","rbxassetid://95316202838677"} -- 3 = símbolos brancos
 return N

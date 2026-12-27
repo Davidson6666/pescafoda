@@ -23,7 +23,7 @@ function Act:Estado(e,d)
 end
 local function novo(pl,ch)
 	local a=setmetatable({pl=pl,ch=ch,rig=Rig.new(ch),estado="Idle",con={}},Act) M.lista[ch]=a
-	local function troca() local n=vara(ch) a.rig:Vara(n) if n and not a.hook then a.hook=HV.new() a.rig.anim="Hold" elseif not n and a.hook then a.hook:Destroy() a.hook=nil a.estado="Idle" end end
+	local function troca() local n=vara(ch) a.rig:Vara(n) if n and not a.hook then a.hook=HV.new() a.rig.anim="Hold" elseif not n and a.hook then a.hook:Destroy() a.hook=nil a.estado="Idle" end if n and a.hook then a.hook:Vara(n) end end
 	a.con[1]=ch.ChildAdded:Connect(function(c) if c:IsA("Tool") then troca() end end) a.con[2]=ch.ChildRemoved:Connect(function(c) if c:IsA("Tool") then troca() end end) troca()
 	a.con[3]=ch.DescendantAdded:Connect(function(d) if d:IsA("Motor6D") or d:IsA("AnimationConstraint") then a.refaz=0.4 end end)
 	if pl~=eu then a.con[4]=ch:GetAttributeChangedSignal("PescaEstado"):Connect(function()

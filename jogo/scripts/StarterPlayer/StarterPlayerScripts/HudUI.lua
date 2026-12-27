@@ -15,7 +15,7 @@ Run.RenderStepped:Connect(function(dt)
 	sl.Visible=t~=nil and not ESC[est] and not pl:GetAttribute("JanelaAberta") ln.Visible=not ESC[est] or est=="Escaped"
 	-- no começo só moedas; os outros botões chegam quando o tutorial termina
 	local tu=pl:GetAttribute("Tutorial") local livre=tu=="Completed" for _,n in {"Bolsa","Fishdex","Missoes","Jornada"} do ln[n].Visible=livre end local chama=tu=="CatchFirstFish" and t~=nil and not on
-	if t then K.Icone(sl,K.Vara[t:GetAttribute("Vara")] or 0) end
+	if t then K.Ic(sl,1,K.Vara[t:GetAttribute("Vara")] or 0) end
 	escS+=((on and 1.1 or 1)-escS)*math.min(1,dt*14) sl.Escala.Scale=K.S*escS brilho+=((on and 1 or 0)-brilho)*math.min(1,dt*10)
 	sl.Brilho.Luz.Transparency=1-brilho*(0.85+0.15*math.sin(tt*3)) sl.Brilho.Luz2.Transparency=1-brilho*(0.22+0.08*math.sin(tt*3)) sl.ImageColor3=Color3.new(1,1,1):Lerp(Color3.fromRGB(176,196,220),1-brilho) if chama then local k=0.5+0.5*math.sin(tt*6) sl.Escala.Scale=K.S*(1.06+0.1*k) sl.ImageColor3=Color3.new(1,1,1) sl.Brilho.Luz.Transparency=0.1+0.5*k end sl.Tecla.Visible=UIS.PreferredInput==Enum.PreferredInput.KeyboardAndMouse
 end)

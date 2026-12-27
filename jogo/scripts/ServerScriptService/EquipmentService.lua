@@ -17,7 +17,7 @@ function E.DarVara(pl,id) local d=DS.Perfil(pl) if not d or not L.Vara[id] then 
 function E.ComprarVara(pl,id)
 	local d,v=DS.Perfil(pl),L.Vara[id] if not v then return {ok=false,motivo="invalido"} end if d.Equipment.Rods[id] then return {ok=false,motivo="tem"} end
 	if v.Preco<=0 or not d.Ilhas.Descobertas[v.Ilha] then return {ok=false,motivo="trancado"} end if not E.Livre(pl) then return {ok=false,motivo="pescando"} end
-	if not EC.Debitar(pl,v.Preco,"vara") then return {ok=false,motivo="moedas"} end E.DarVara(pl,id) return {ok=true}
+	if not EC.Debitar(pl,v.Preco,"vara") then return {ok=false,motivo="moedas"} end d.Equipment.Rods[id]=true DS.Mudou(pl,true) EV.Disparar(pl,"mudou") return {ok=true} -- quem escolhe se já usa é o jogador
 end
 function E.EquiparVara(pl,id) local d=DS.Perfil(pl) if not d.Equipment.Rods[id] or not L.Vara[id] then return {ok=false,motivo="invalido"} end if not E.Livre(pl) then return {ok=false,motivo="pescando"} end d.Equipment.Rod=id DS.Mudou(pl) E.Entregar(pl,true) EV.Disparar(pl,"mudou") return {ok=true} end
 -- iscas
