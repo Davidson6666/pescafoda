@@ -52,13 +52,13 @@ function F:Vara(nome)
 	if self.nome==nome and (nome==nil or self.modelo and self.modelo.Parent) then return end
 	if self.modelo then self.modelo:Destroy() end self.modelo=nil self.rod=nil self.nome=nome self.peso=0
 	local src=nome and RS.Assets.FishingGear.Rods:FindFirstChild(nome) if not src then return end
-	local m=src:Clone() m.Name="VaraVisual" for _,d in m:GetDescendants() do if d:IsA("BasePart") then d.Anchored=false d.CanCollide=false d.CanQuery=false d.CanTouch=false d.Massless=true end end
+	local m=src:Clone() m:SetAttribute("Id",nome) m.Name="VaraVisual" for _,d in m:GetDescendants() do if d:IsA("BasePart") then d.Anchored=false d.CanCollide=false d.CanQuery=false d.CanTouch=false d.Massless=true end end
 	self.rod=RodRig.new(m)
 	local w=Instance.new("Motor6D") w.Name="RodJoint" w.Part0=self.hrp w.Part1=m.PrimaryPart w.C0=CF(0.8,-0.2,-1) w.C1=CFrame.identity w.Parent=m.PrimaryPart
 	self.motor=w self.modelo=m m.Parent=self.char
 end
 function F:Tranco(k,x) self.v[k]+=x end
-function F:VaraVisivel(b) if self.modelo then for _,d in self.modelo:GetDescendants() do if d:IsA("BasePart") then d.LocalTransparencyModifier=b and 0 or 1 end end end end
+function F:VaraVisivel(b) if self.rod and self.rod.fx then self.rod.fx.oculto=not b end if self.modelo then for _,d in self.modelo:GetDescendants() do if d:IsA("BasePart") then d.LocalTransparencyModifier=b and 0 or 1 end end end end
 function F:Tip() return self.rod and self.rod:Tip() end
 function F:Pegada() -- onde o peixe fica na pose de captura (mundo)
 	local b=self.hrp.CFrame*A(0,self.yawOff,0) local k,p=self.k,self.p local h=self.altura

@@ -98,6 +98,10 @@ Só o Bote, a Lancha e as duas primeiras varas podem ser obtidos hoje no Porto; 
 
 ![Carretilhas das seis varas](docs/imagens/varas.jpg)
 
+**Magia das varas.** Cada vara reage parada, mirando, lançando, quando o anzol cai na água e na fisgada, e o efeito cresce com o nível: o Bambu só solta gotinhas; a Fibra Coral deixa um rastro turquesa; a Nebulosa tem vagalumes rondando a lanterna; a Glacial solta neve e cristais; a Vulcânica cospe fogo pelos escapamentos; e a Abissal tem luzes em espiral, sonar e raios. Tudo fica em `Shared/Modules/RodFX`, só no cliente, respeita o modo leve do botão FX e desliga longe da câmera.
+
+![Efeitos das varas no lançamento e na fisgada](docs/imagens/varas-efeitos.jpg)
+
 - **Loja e estaleiro:** modelo 3D girando, comparação com o que está em uso e escolha de usar agora ou depois.
 - **Marina Pessoal:** todo barco conquistado fica ancorado lá.
 - **A bordo:** sentar é por botão, então dá para pescar de pé no convés.
@@ -208,7 +212,7 @@ Nos scripts, `.server.lua` é Script, `.client.lua` é LocalScript e `.lua` é M
 
 ## Como remontar no Studio
 
-O jogo oficial é o lugar salvo no Roblox. **Este repositório é uma cópia exportada da versão 73 e não sincroniza sozinho.** A remontagem abaixo ainda não foi testada do zero.
+O jogo oficial é o lugar salvo no Roblox. **Este repositório é uma cópia exportada da versão 75 e não sincroniza sozinho.** A remontagem abaixo ainda não foi testada do zero.
 
 1. Abra um Baseplate vazio e apague a Baseplate.
 2. Insira os `.rbxm` de `jogo/instancias` (botão direito > *Insert from File*):

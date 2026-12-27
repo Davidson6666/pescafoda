@@ -7,10 +7,11 @@ local M={lista={},Lento=1} local eu=Players.LocalPlayer
 local Act={} Act.__index=Act
 local function vara(ch) local t=ch:FindFirstChildWhichIsA("Tool") return t and t:GetAttribute("Vara") end
 function Act:Estado(e,d)
-	self.estado=e d=d or {} local r,h=self.rig,self.hook if not h then return end r.fase=1
+	self.estado=e d=d or {} local r,h=self.rig,self.hook if not h then return end r.fase=1 local function fx(q,p) if r.rod then r.rod:Evento(q,p) if self.pl==eu and r.rod.fx then X.SomVara(r.rod.fx.n,q) end end end
+	if e=="Aiming" then fx("Mira") elseif e=="WaterImpact" then fx("Agua",h.pos) elseif e=="Hooked" then fx("Fisgou",h.pos) elseif e=="Caught" then fx("Pegou") elseif e=="Escaped" and d.tipo~="Escapou" then fx("Rompeu") elseif e=="Idle" or e=="Equipped" or e=="InvalidCast" then fx("Solta") end
 	if e=="Aiming" then r.anim="Aim"
 	elseif e=="Casting" then r.anim="CastRod" r.puxando=false r.hold=false local k=(self.ck or 0)+1 self.ck=k
-		task.delay(C.Lance.Solta,function() if self.ck==k and self.hook==h and self.estado~="Idle" then if r.rod then r.rod:Kick(-7) end h:Voar(d.o,d.v,d.tempo,d.ponto,d.ok,d.fim) end end)
+		task.delay(C.Lance.Solta,function() if self.ck==k and self.hook==h and self.estado~="Idle" then if r.rod then r.rod:Kick(-7) end fx("Lance") h:Voar(d.o,d.v,d.tempo,d.ponto,d.ok,d.fim) end end)
 		task.delay(C.Lance.Solta+0.28,function() if self.ck==k and r.anim=="CastRod" then r.anim="Wait" end end)
 	elseif e=="WaterImpact" or e=="WaitingForBite" then r.anim="Wait"
 	elseif e=="Nibble" then r.anim="Nibble" h:Beliscar(1) if r.rod then r.rod:Kick(5) end

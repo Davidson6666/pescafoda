@@ -14,7 +14,7 @@ function H.new()
 	return s
 end
 -- cada vara tem a sua linha: clara, azul, violeta...
-function H:Vara(id) local v=require(RS.Shared.LojaConfig).Vara[id] local c=v and v.Linha if not c then return end self.cor=Color3.fromRGB(c[1],c[2],c[3]) self.r=nil self.l.LightEmission=v.Forca>=45 and 0.9 or 0.35 self.l.LightInfluence=v.Forca>=45 and 0 or 0.35 end
+function H:Vara(id) local v=require(RS.Shared.LojaConfig).Vara[id] local c=v and v.Linha if not c then return end self.cor=Color3.fromRGB(c[1],c[2],c[3]) self.r=nil local tr=self.trail if tr and v.Forca>=25 then tr.Color=ColorSequence.new(self.cor) tr.LightEmission=v.Forca>=45 and 1 or 0.5 tr.Lifetime=0.3+v.Forca*0.004 end self.l.LightEmission=v.Forca>=45 and 0.9 or 0.35 self.l.LightInfluence=v.Forca>=45 and 0 or 0.35 end
 function H:Voar(o,v,tempo,ponto,agua,fim) self.modo="voo" self.t=0 self.o=o self.v=v self.dur=tempo self.fimP=ponto self.agua=agua self.fim=fim self.de=self.pos self.trail.Enabled=true end
 function H:Pousar(p) self.modo="agua" self.t=0 self.base=V(p.X,Y,p.Z) self.vy=-7 self.dy=0 self.trail.Enabled=false self.dx=V(0,0,0) self.vx=V(0,0,0) end
 function H:Beliscar(f) self.vy=-(3.6+f) local a=math.random()*6.28 self.vx=(self.vx or V(0,0,0))+V(math.cos(a),0,math.sin(a))*(2.2+f) end

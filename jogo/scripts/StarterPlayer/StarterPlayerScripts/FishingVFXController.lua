@@ -90,6 +90,9 @@ local gN=Instance.new("SoundGroup") gN.Name="Notas" gN.Volume=0.9 gN.Parent=grup
 function X.Som(n,o) o=o or {} local d=C.Som[n] if not d then return end
 	local s=Instance.new("Sound") s.SoundId="rbxassetid://"..d[1] s.Volume=d[2]*(o.vol or 1) s.PlaybackSpeed=(o.tom or 1)*(o.fixo and 1 or 0.96+math.random()*0.08) s.SoundGroup=grupo s.RollOffMaxDistance=140 s.RollOffMinDistance=14
 	if o.pos then s.Parent=base(o.pos,12) else s.Parent=grupo end s.TimePosition=o.ini or 0 s:Play() Deb:AddItem(s,o.dur or 12) if o.some then task.delay(o.some,function() if s.Parent then tw(s,1.2,{Volume=0}) end end) end return s end
+-- som curto de cada nível de vara, por cima dos sons normais da pesca
+local VARA={[3]={Lance={12,19},Fisgou={12,19,24}},[4]={Lance={24,28},Fisgou={24,31,36}},[5]={Lance={-5},Fisgou={-12,-5}},[6]={Lance={19,26,31},Fisgou={7,19,31}}}
+function X.SomVara(n,q) local v=VARA[n] and VARA[n][q] if not v then return end X.Notas(v,0.05,0.16) if q=="Fisgou" and n==6 then X.Som("Raio",{vol=0.22,tom=1.7,some=0.2,dur=2}) elseif q=="Fisgou" and n==5 then X.Som("Bolhas",{vol=1.4,tom=0.6,dur=2}) end end
 function X.Laco(n,vol) local d=C.Som[n] local s=Instance.new("Sound") s.Name=n s.SoundId="rbxassetid://"..d[1] s.Looped=true s.Volume=0 s.SoundGroup=n=="Mar" and gA or grupo s.Parent=grupo s:SetAttribute("V",d[2]*(vol or 1)) return s end
 -- melodia curta feita de notas (semitons), sem depender de arquivo externo
 function X.Notas(lista,passo,vol)
