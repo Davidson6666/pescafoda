@@ -178,7 +178,7 @@ Nos scripts, `.server.lua` é Script, `.client.lua` é LocalScript e `.lua` é M
 
 ## Como remontar no Studio
 
-O jogo oficial é o lugar salvo no Roblox. **Este repositório é uma cópia exportada da versão 64 e não sincroniza sozinho.** A remontagem abaixo ainda não foi testada do zero.
+O jogo oficial é o lugar salvo no Roblox. **Este repositório é uma cópia exportada da versão 65 e não sincroniza sozinho.** A remontagem abaixo ainda não foi testada do zero.
 
 1. Abra um Baseplate vazio e apague a Baseplate.
 2. Insira os `.rbxm` de `jogo/instancias` (botão direito > *Insert from File*):
